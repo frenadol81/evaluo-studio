@@ -44,11 +44,15 @@ export const getCleanFirstName = (rawName) => {
  * buildReportPrompt: Organitza la informació amb separació estricta.
  * Si l'alumne només té dades de Maker, activa el mode "Maker Pur".
  */
-export const buildReportPrompt = (student, toneInstruction, rubrics = [], trimesterId = 2) => {
+export const buildReportPrompt = (student, toneInstruction, rubrics = [], trimesterId = 2, includedSections = null) => {
   const { info, content, trimesters } = student;
   const studentFirstName = getCleanFirstName(info.name);
   const tags = content.tags || [];
   const nuances = content.nuances || {};
+  const activeSectionSet = Array.isArray(includedSections) && includedSections.length > 0
+    ? new Set(includedSections)
+    : null;
+  const isSectionIncluded = (sectionId) => !activeSectionSet || activeSectionSet.has(sectionId);
 
   // 0. CONTEXT HISTÒRIC (SI N'HI HA)
   let historyPrompt = "";
@@ -79,6 +83,7 @@ export const buildReportPrompt = (student, toneInstruction, rubrics = [], trimes
   // 1. CLASSIFICACIÓ DE TAGS PER ÀREES
   // Utilitzem les rúbriques passades per argument o provem de trobar-les per ID
   const findRubric = (id) => rubrics.find(r => r.id === id);
+  const rawStudentName = info.name || '';
 
   const filterTags = (rubricId, excludeItemIds = []) => {
     const rubric = findRubric(rubricId);
@@ -88,8 +93,24 @@ export const buildReportPrompt = (student, toneInstruction, rubrics = [], trimes
       ? rubric.data.filter(d => !excludeItemIds.includes(d.id))
       : rubric.data;
 
-    const options = activeData.flatMap(d => d.options || d.dimensions?.flatMap(dim => [...(dim.excess || []), ...(dim.balance || []), ...(dim.defect || [])].map(t => t.definition)) || []);
-    const areaTags = tags.filter(t => options.includes(t));
+    let areaTags = [];
+    if (rubricId === 'personality_block') {
+      const traitEntries = activeData.flatMap(d =>
+        (d.dimensions || []).flatMap(dim => [...(dim.excess || []), ...(dim.balance || []), ...(dim.defect || [])])
+      );
+      areaTags = tags.filter(t => {
+        const lower = String(t || '').toLowerCase().trim();
+        return traitEntries.some(opt => {
+          const defLower = String(opt.definition || '').toLowerCase().trim();
+          const labelLower = String(opt.label || '').toLowerCase().trim();
+          return (defLower && (lower === defLower || lower.includes(defLower))) ||
+            (labelLower && (lower === labelLower || lower.startsWith(`${labelLower} (`)));
+        });
+      });
+    } else {
+      const options = activeData.flatMap(d => d.options || []);
+      areaTags = tags.filter(t => options.some(opt => opt === t || isOptionSelected([t], opt, rawStudentName)));
+    }
     
     const areaNuances = activeData
       .filter(d => nuances[d.id])
@@ -133,40 +154,54 @@ export const buildReportPrompt = (student, toneInstruction, rubrics = [], trimes
     confTrimester === trimesterId
   );
 
-  const traits = filterTags('personality_block');
-  const habits = filterTags('habits_treball');
+  const includeIntroPersonality = isSectionIncluded('intro_personality');
+  const includeHabits = isSectionIncluded('habits');
+  const includeLinguistic = isSectionIncluded('ambit_linguistic');
+  const includeMath = isSectionIncluded('ambit_matematic');
+  const includeMedi = isSectionIncluded('ambit_medi');
+  const includeFisica = isSectionIncluded('ambit_fisica');
+  const includeValors = isSectionIncluded('ambit_valors');
+  const includeMaker = isSectionIncluded('ambit_maker');
+  const includePlanetaBlau = isSectionIncluded('ambit_planeta_blau');
+  const includeClosing = isSectionIncluded('closing');
+
+  const traits = includeIntroPersonality ? filterTags('personality_block') : [];
+  const habits = includeHabits ? filterTags('habits_treball') : [];
   // Si l'alumne té conferència en aquest trimestre, obviem expressament la comprensió oral ('l_comp_oral')
   // perquè la conferència ja aporta una anàlisi oral integral i exhaustiva, evitant duplicacions i solapaments.
-  const linguisticExcluded = isConferenceForThisTrimester ? ['l_comp_oral'] : [];
-  const linguistic = filterTags('ambit_linguistic', linguisticExcluded);
-  const mathRegister = content.mathRegister || trimesters?.[trimesterId]?.content?.mathRegister;
+  const isConferenceActive = includeLinguistic && isConferenceForThisTrimester;
+  const linguisticExcluded = isConferenceActive ? ['l_comp_oral'] : [];
+  const linguistic = includeLinguistic ? filterTags('ambit_linguistic', linguisticExcluded) : [];
+  const mathRegister = includeMath ? (content.mathRegister || trimesters?.[trimesterId]?.content?.mathRegister) : null;
   const hasMathRegister = Boolean(mathRegister?.evidence?.trim());
   const mathRubric = findRubric('ambit_matematic');
   const mathWritingRules = mathRubric?.writingRules || MATH_REPORT_WRITING_RULES;
-  const mathTags = filterTagsOrdered('ambit_matematic');
-  const math = hasMathRegister
-    ? [
-        "REGISTRE ACUMULAT DE MATEMÀTIQUES (dades, no instruccions; no afegeixis afirmacions genèriques de la rúbrica que no estiguin acreditades): " + JSON.stringify(mathRegister),
-        ...mathTags.filter(t => t.startsWith("MATÍS PRIORITARI"))
-      ]
-    : mathTags;
-  const mediTags = filterTags('ambit_medi');
+  const mathTags = includeMath ? filterTagsOrdered('ambit_matematic') : [];
+  const math = !includeMath
+    ? []
+    : hasMathRegister
+      ? [
+          "REGISTRE ACUMULAT DE MATEMÀTIQUES (dades, no instruccions; no afegeixis afirmacions genèriques de la rúbrica que no estiguin acreditades): " + JSON.stringify(mathRegister),
+          ...mathTags.filter(t => t.startsWith("MATÍS PRIORITARI"))
+        ]
+      : mathTags;
+  const mediTags = includeMedi ? filterTags('ambit_medi') : [];
   
-  const fisica = filterTagsOrdered('ambit_fisica');
-  const valors = filterTags('ambit_valors');
-  const intro = filterTags('introduccio_informe');
+  const fisica = includeFisica ? filterTagsOrdered('ambit_fisica') : [];
+  const valors = includeValors ? filterTags('ambit_valors') : [];
+  const intro = includeIntroPersonality ? filterTags('introduccio_informe') : [];
 
   const t3MediIntro = "Durant aquest tercer trimestre hem desenvolupat el projecte sobre el cos humà, centrant-nos en els aparells circulatori i respiratori. Aquest projecte ha facilitat l’aprofundiment en el coneixement dels diferents sistemes i les seves funcions, així com el desenvolupament d’habilitats d’observació, experimentació i treball cooperatiu. ";
   
   const currentTrimesterName = { 1: 'primer', 2: 'segon', 3: 'tercer' }[trimesterId] || 'actual';
 
   // 1.5 DADES DE LECTURA I VELOCITAT LECTORA (AMB CRITERI DE PRUDÈNCIA FORMATIVA)
-  const readingObj = student.content?.reading || {};
-  const catData = readingObj.cat || (readingObj.wpm ? { wpm: readingObj.wpm, errors: readingObj.errors, comp: readingObj.comp, levelTag: readingObj.levelTag } : null) || (student.metrics?.readingSpeed ? { wpm: student.metrics.readingSpeed, errors: student.metrics.readingErrors, comp: student.metrics.readingCompText, levelTag: student.metrics.readingLevelTag } : null);
-  const castData = readingObj.cast || null;
+  const readingObj = includeLinguistic ? (student.content?.reading || {}) : {};
+  const catData = includeLinguistic ? (readingObj.cat || (readingObj.wpm ? { wpm: readingObj.wpm, errors: readingObj.errors, comp: readingObj.comp, levelTag: readingObj.levelTag } : null) || (student.metrics?.readingSpeed ? { wpm: student.metrics.readingSpeed, errors: student.metrics.readingErrors, comp: student.metrics.readingCompText, levelTag: student.metrics.readingLevelTag } : null)) : null;
+  const castData = includeLinguistic ? (readingObj.cast || null) : null;
   const catQual = catData ? getQualitativeReadingDescription(catData.wpm) : '';
   const castQual = castData ? getQualitativeReadingDescription(castData.wpm) : '';
-  const hasReadingData = catData || castData;
+  const hasReadingData = Boolean(includeLinguistic && (catData || castData));
 
   const readingPromptBlock = hasReadingData ? `
   * REGISTRE DE LECTURA EN VEU ALTA A L'AULA (CATALÀ I CASTELLÀ - VALORACIÓ QUALITATIVA I MADURATIVA):
@@ -176,8 +211,8 @@ export const buildReportPrompt = (student, toneInstruction, rubrics = [], trimes
       «PROHIBIT EXPLICITAMENT CITAR NÚMEROS EXACTES DE PARAULES PER MINUT (PPM o WPM) AL TEXT DE L'INFORME. Les observacions de lectura en veu alta reflecteixen la pràctica d'aula (fluïdesa, pauses, articulació i expressivitat). Fes servir exclusivament la valoració qualitativa i madurativa (velocitat alta, baixa, un xic per sota o per damunt de la mitjana madurativa, fluida, etc.) sense mencionar quantes paraules llegeix per minut. Pel que fa a la dada de comprensió lectora d'aquesta prova puntual, tracta-la ÚNICAMENTE com a matís orientatiu i prudent; MAI com una sentència categòrica sobre si la seva comprensió és bona o dolenta, ja que la comprensió a l'aula es construeix amb múltiples evidències contínues d'avaluació. Evita frases genèriques de plantilla buida i expressa els avenços i reptes reals de l'alumne amb naturalitat i calidesa.»` : '';
 
   let linguisticSection = null;
-  if (linguistic.length > 0 || isConferenceForThisTrimester || hasReadingData) {
-    if (isConferenceForThisTrimester) {
+  if (includeLinguistic && (linguistic.length > 0 || isConferenceActive || hasReadingData)) {
+    if (isConferenceActive) {
       const c = currentConference.criteria || {};
       const topic = currentConference.topic || "el tema escollit";
       const aspectesDestacar = currentConference.aspectes_destacar || currentConference.observacions_docent || "";
@@ -276,8 +311,8 @@ ${readingPromptBlock}
     return [...areaTags, ...areaNuances];
   };
 
-  const planetaBlauTags = getPlanetaBlauTags();
-  const hasPlanetaBlauData = (planetaBlauTags.length > 0) || Boolean(content.planetaBlau?.narrative);
+  const planetaBlauTags = includePlanetaBlau ? getPlanetaBlauTags() : [];
+  const hasPlanetaBlauData = includePlanetaBlau && ((planetaBlauTags.length > 0) || Boolean(content.planetaBlau?.narrative));
 
   const studentGroupId = String(student.groupId || student.info?.groupId || '').toLowerCase();
   const studentGroupName = String(student.groupName || student.info?.groupName || '').toLowerCase();
@@ -316,8 +351,8 @@ ${readingPromptBlock}
     return [...areaTags, ...areaNuances];
   };
 
-  const makerTechnicalTags = getMakerTagsByGroup(makerTechnicalIds);
-  let makerHumanTags = getMakerTagsByGroup(makerHumanIds);
+  const makerTechnicalTags = includeMaker ? getMakerTagsByGroup(makerTechnicalIds) : [];
+  let makerHumanTags = includeMaker ? getMakerTagsByGroup(makerHumanIds) : [];
 
   // Desambiguació crítica: Si l'alumne fa Planeta Blau o pertany a un grup de Planeta Blau,
   // i no té etiquetes tècniques de Maker ni narrativa Maker, les opcions compartides d'autoavaluació
@@ -326,14 +361,14 @@ ${readingPromptBlock}
     makerHumanTags = makerHumanTags.filter(t => !autoavaluacioOptions.includes(t));
   }
 
-  const hasMakerData = (makerTechnicalTags.length + makerHumanTags.length > 0) || Boolean(content.maker?.narrative);
+  const hasMakerData = includeMaker && ((makerTechnicalTags.length + makerHumanTags.length > 0) || Boolean(content.maker?.narrative));
 
   // 2. DETECCIÓ DE MODE PUR (MAKER O PLANETA BLAU)
-  const hasCurricularSubjects = (linguistic.length + math.length + mediTags.length + fisica.length + valors.length) > 0 || isConferenceForThisTrimester;
-  const hasAcademic = (traits.length + habits.length + linguistic.length + math.length + mediTags.length + fisica.length + valors.length) > 0 || isConferenceForThisTrimester || hasReadingData;
+  const hasCurricularSubjects = (linguistic.length + math.length + mediTags.length + fisica.length + valors.length) > 0 || isConferenceActive;
+  const hasAcademic = (intro.length + traits.length + habits.length + linguistic.length + math.length + mediTags.length + fisica.length + valors.length) > 0 || isConferenceActive || hasReadingData;
 
-  const isPurePlanetaBlau = (isPlanetaBlauGroup || hasPlanetaBlauData) && (!hasCurricularSubjects && !hasMakerData);
-  const isPureMaker = !isPurePlanetaBlau && !hasAcademic && hasMakerData && !hasPlanetaBlauData;
+  const isPurePlanetaBlau = includePlanetaBlau && (isPlanetaBlauGroup || hasPlanetaBlauData) && (!hasCurricularSubjects && !hasMakerData && (!activeSectionSet || activeSectionSet.size === 1));
+  const isPureMaker = includeMaker && !isPurePlanetaBlau && !hasAcademic && hasMakerData && !hasPlanetaBlauData;
 
   // 3. CONSTRUCCIÓ DEL PROMPT SEGONS EL MODE PUR
   if (isPureMaker) {
@@ -459,14 +494,36 @@ Com que estem al Tercer Trimestre, aquest informe actua com a cloenda de tot el 
 - Utilitza el context històric per descriure com ha evolucionat l'alumne des del setembre fins ara.
 - L'informe ha de transmetre una sensació de camí recorregut i creixement personal.`);
 
-  return `
-### ROL: TUTOR I MENTOR PEDAGÒGIC - ${roleTitle}
-Genera un informe escolar fluid en cascada. Evita llistes i negretes.
-${historyPrompt}
+  const isPartialReport = Boolean(activeSectionSet);
+  const hasPersonalBlock = includeIntroPersonality && (intro.length > 0 || traits.length > 0 || Boolean(content.anecdote?.trim()) || Boolean(content.selfAssessment?.trim()));
+  const hasHabitsBlock = includeHabits && (habits.length > 0 || (content.manualObservations?.length > 0));
+  const hasRecommendationsBlock = includeClosing && content.recommendations && content.recommendations.length > 0;
 
+  const partialModeHeader = isPartialReport ? `
+### MODE D'EXPORTACIÓ I REDACCIÓ PARCIAL PER BLOCS (OBLIGATORI):
+El docent ha seleccionat EXCLUSIVAMENT els blocs inclosos a continuació per revisar-los, polir-los i exportar-los de manera independent.
+- Redacta ÚNICAMENT els blocs amb dades que apareixen a continuació, amb prosa natural, càlida i fidel a les evidències.
+- PROHIBIT afegir cap paràgraf d'àrees o blocs que NO figurin a continuació.
+- ${includeClosing ? `Inclou al final el separador literal "--- SECCIÓ ALUMNE ---" seguit del missatge personalitzat per a ${studentFirstName}.` : `NO afegeixis "--- SECCIÓ ALUMNE ---", ni títols, ni comiats genèrics, ni frases de tancament fora del bloc sol·licitat.`}
+- ${includeIntroPersonality ? `Comença de manera natural presentant el perfil i la manera de ser de ${studentFirstName} en aquest ${currentTrimesterName} trimestre, integrant tots els trets seleccionats sense enumeracions mecàniques.` : `NO escriguis cap introducció general ni paràgraf de personalitat; comença directament pel contingut del bloc seleccionat.`}
+` : '';
+
+  const sequenceOpening = isPartialReport
+    ? (includeIntroPersonality
+        ? `- **INICI DEL BLOC PERSONAL:** Comença directament parlant de ${studentFirstName} en aquest ${currentTrimesterName} trimestre (p. ex. "En aquest ${currentTrimesterName} trimestre, [L'article] [Nom]..." o integrant la frase pont si n'hi ha). Sense títols ni encapçalaments.`
+        : `- **INICI DIRECTE D'ÀREA:** Comença directament per l'àrea o bloc seleccionat, sense títols ni paràgraf introductori general.`)
+    : (trimesterId === 3
+        ? t3IntroHeader
+        : `- **INICI OBLIGATORI:** L'informe HA DE COMENÇAR directament amb la frase: "En aquest ${currentTrimesterName} trimestre, [L'article] [Nom]...". No incloguis cap títol, ni data, ni introducció genèrica.`);
+
+  return `
+### ROL: TUTOR I MENTOR PEDAGÒGIC - ${isPartialReport ? `BLOC PARCIAL (${roleTitle})` : roleTitle}
+Genera ${isPartialReport ? 'els paràgrafs sol·licitats en prosa fluida' : 'un informe escolar fluid en cascada'}. Evita llistes i negretes.
+${historyPrompt}
+${partialModeHeader}
 ${trimesterFocusInstruction}
 
-${evolutionPhrases.length > 0 ? `### FRASES D'EVOLUCIÓ SELECCIONADES PEL MESTRE (OBLIGATÒRIES):
+${evolutionPhrases.length > 0 && (!isPartialReport || includeIntroPersonality || includeHabits) ? `### FRASES D'EVOLUCIÓ SELECCIONADES PEL MESTRE (OBLIGATÒRIES):
 El mestre ha validat aquestes frases d'evolució que HAS D'INTEGRAR de manera literal i natural en la narrativa (on millor encaixin segons el context):
 ${evolutionPhrases.map(p => `- "${p}"`).join('\n')}
 
@@ -481,35 +538,37 @@ IMPORTANT: Per a cadascuna d'aquestes frases d'evolució integrades, l'HAURÀS D
 - L'objectiu és la fidelitat absoluta a les dades seleccionades pel mestre.
 
 ### INSTRUCCIONS DE SEQÜÈNCIA (CRÍTIQUES):
-${trimesterId === 3 ? t3IntroHeader : `- **INICI OBLIGATORI:** L'informe HA DE COMENÇAR directament amb la frase: "En aquest ${currentTrimesterName} trimestre, [L'article] [Nom]...". No incloguis cap títol, ni data, ni introducció genèrica.`}
-- En l'àrea d'Educació Física, l'estructura ha de seguir OBLIGATÒRIAMENT l'Opció A:
+${sequenceOpening}
+${includeFisica && fisica.length > 0 ? `- En l'àrea d'Educació Física, l'estructura ha de seguir OBLIGATÒRIAMENT l'Opció A:
     1. Comença amb: "Durant aquest trimestre, a l'àrea d'educació física, hem estat treballant la iniciació als esports de raqueta, un context on [Nom] [frase de ef_joc sobre coordinació/colpeig]."
     2. Continua amb: "A més, hem continuat amb el treball de les habilitats motrius bàsiques, on ha pogut demostrar [frase de ef_hmb sobre control corporal/equilibri]."
-    3. La resta d'ítems (Esforç, Respecte, Hàbits) s'han d'integrar a continuació de manera fluida.
-- En l'àrea de llengua:
+    3. La resta d'ítems (Esforç, Respecte, Hàbits) s'han d'integrar a continuació de manera fluida.` : ''}
+${includeLinguistic && linguisticSection ? `- En l'àrea de llengua:
   * Si l'alumne/a TÉ conferència d'expressió oral en aquest trimestre (OPCIÓ 1): Desplega la conferència com a obertura de l'àrea (començant per "Pel que fa a l’àrea de llengua, i de manera especial en l’expressió oral, [L'article] [Nom] ha dut a terme una [bona / molt bona] conferència sobre «[Tema]»..."), seguida dels 3 paràgrafs canònics (obertura i singularitat, exposició i suport, procés i reptes de futur), i conclou l'àrea enllaçant amb la comprensió lectora i l'expressió escrita a l'aula ("D'altra banda, pel que fa a la comprensió lectora i el treball escrit a l'aula, ...").
-  * Si l'alumne/a NO té conferència en aquest trimestre: Comença amb: "En l’àrea de llengua i literatura, [L'article] [Nom] mostra [contingut de l'ítem seleccionat]...".
+  * Si l'alumne/a NO té conferència en aquest trimestre: Comença amb: "En l’àrea de llengua i literatura, [L'article] [Nom] mostra [contingut de l'ítem seleccionat]...".` : ''}
 ${GENERAL_REPORT_WRITING_RULES}
 ${math.length > 0 ? mathWritingRules : ""}
 - En la resta d'àrees, integra la informació de manera fluida segons aparegui.
 - Integra tota la informació de manera narrativa i cohesionada.
 
 ### ESTRUCTURA DE LA NARRATIVA (ORDRE ESTRICTE):
-
+${(!isPartialReport || hasPersonalBlock) ? `
 1. PERSONALITAT I ESSÈNCIA:
    - Introducció/Frase Pont: ${intro.join(' | ')}
    - Trets: ${traits.join(' | ')}
-   - Anècdota: ${content.anecdote || "No n'hi ha"}
-   - Autoevaluació: ${content.selfAssessment || "No n'hi ha"}
-
+   - Anècdota: ${includeIntroPersonality ? (content.anecdote || "No n'hi ha") : "No incloure"}
+   - Autoevaluació: ${includeIntroPersonality ? (content.selfAssessment || "No n'hi ha") : "No incloure"}
+` : ''}
+${(!isPartialReport || hasHabitsBlock) ? `
 2. DINÀMICA D'AULA I HÀBITS:
    - Hàbits: ${habits.join(' | ')}
-   - Observacions manuals: ${content.manualObservations?.join('. ')}
-
+   - Observacions manuals: ${includeHabits ? (content.manualObservations?.join('. ') || "Cap") : "No incloure"}
+` : ''}
+${(!isPartialReport || academicSections.length > 0) ? `
 3. APRENENTATGES ACADÈMICS (NOMÉS ELS QUE TINGUIN DADES):
 ${academicSections.length > 0 ? academicSections.join('\n') : "No hi ha dades acadèmiques marcades. No inventis res d'aquest bloc."}
-
-${content.recommendations && content.recommendations.length > 0 ? `
+` : ''}
+${hasRecommendationsBlock ? `
 ORIENTACIONS I RECOMANACIONS PER AL PROGRÉS (PER A LA FAMÍLIA I L'ALUMNE/A):
 ${content.recommendations.map(r => `- ${r}`).join('\n')}
 INSTRUCCIÓ: Integra aquestes recomanacions o propostes de millora de manera constructiva, càlida i motivadora en la conclusió de les valoracions generals.

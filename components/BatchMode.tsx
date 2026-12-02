@@ -7,15 +7,18 @@ import {
   Users, LayoutGrid, List, Edit3, Trash2, Play, Loader2, 
   CheckCircle, Eye, ArrowUp, ArrowDown, Maximize2, Minimize2,
   Zap, Sparkles, RefreshCw, CircleDashed, ShieldCheck, FileDown,
-  MessageSquarePlus, UserCircle, X, BookOpen, Cloud
+  MessageSquarePlus, UserCircle, X, BookOpen, Cloud, Upload, Layers
 } from 'lucide-react';
 import { ReportResult } from './ReportResult';
 import { NuanceEditor } from './NuanceEditor';
 import { PedagogicalInspector } from '../ui/components/PedagogicalInspector';
 import { StudentPortrait } from './StudentPortrait';
+import { PartialExportModal } from './PartialExportModal';
 import { isReportOutdated } from '../application/useCases/reportFingerprint.js';
+import { readStudentPhotos } from '../infrastructure/services/studentPhotoImport';
+import { archiveSessionDocument } from '../infrastructure/storage/sessionBackup';
 
-const PersonalityMatrixView = ({ students, onUpdateStudentField, trimester, setSelectedStudentId, onEditStudentDetails, groups, activeGroupId }: any) => {
+const PersonalityMatrixView = ({ students, onUpdateStudentField, trimester, setSelectedStudentId, onEditStudentDetails, groups, activeGroupId, setActivePhotoModalStudent }: any) => {
   const [activeStudentModal, setActiveStudentModal] = useState<any | null>(null);
 
   const isTagSelected = (studentTags: string[], tagLabel: string) => {
@@ -60,9 +63,9 @@ const PersonalityMatrixView = ({ students, onUpdateStudentField, trimester, setS
               <div key={student.id} className="bg-warm-50/60 border border-warm-200 rounded-2xl p-5 hover:shadow-md transition-all flex flex-col md:flex-row gap-6 items-start md:items-center justify-between">
                 <div className="flex items-center gap-3 shrink-0 w-full md:w-64">
                   <button 
-                    onClick={() => setSelectedStudentId(student.id)}
+                    onClick={() => setActivePhotoModalStudent ? setActivePhotoModalStudent(student) : setSelectedStudentId(student.id)}
                     className="p-2 rounded-xl bg-white shadow-sm text-primary-900 hover:bg-primary-900 hover:text-white transition-all"
-                    title="Veure perfil individual"
+                    title="Editar foto i perfil"
                   >
                     {student.info.photoUrl ? (
                       <StudentPortrait src={student.info.photoUrl} name={student.info.name} crop={student.info.photoCrop} thumbnail />
@@ -397,6 +400,8 @@ export const BatchMode = ({
   const [isBulkGenerating, setIsBulkGenerating] = useState(false);
   const [isStopping, setIsStopping] = useState(false);
   const [activeNuance, setActiveNuance] = useState<{ studentId: string, rubricId: string, rubricLabel: string, studentName: string } | null>(null);
+  const [activePhotoModalStudent, setActivePhotoModalStudent] = useState<any | null>(null);
+  const [showPartialExportModal, setShowPartialExportModal] = useState(false);
   
   // Si el grup actiu és d'Espai Planeta Blau, seleccionem per defecte la seva rúbrica
   useEffect(() => {
@@ -598,7 +603,17 @@ export const BatchMode = ({
             </div>
          </div>
 
-         <div className="flex items-center gap-4">
+         <div className="flex items-center gap-3 flex-wrap justify-end">
+             <button
+                type="button"
+                onClick={() => setShowPartialExportModal(true)}
+                disabled={groupStudents.length === 0}
+                className="flex items-center gap-2 px-5 py-2.5 bg-amber-50 text-primary-900 border border-amber-200 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-amber-100 hover:border-amber-300 transition-all shadow-sm disabled:opacity-30 disabled:pointer-events-none active:scale-95"
+                title="Analitza, edita i exporta només els blocs o àmbits que triïs (o tots menys els pendents)"
+            >
+                <Layers className="w-4 h-4 text-amber-600" />
+                Exportar per blocs
+            </button>
              <button 
                  onClick={() => handleExportToWord()}
                 disabled={!groupStudents.some(s => s.state?.generatedReport)}
@@ -681,6 +696,7 @@ export const BatchMode = ({
               onEditStudentDetails={onEditStudentDetails}
               groups={groups}
               activeGroupId={activeGroupId}
+              setActivePhotoModalStudent={setActivePhotoModalStudent}
             />
           ) : (
             <table className="w-full text-left border-collapse table-fixed min-w-max">
@@ -1122,6 +1138,86 @@ export const BatchMode = ({
             }
             setActiveNuance(null);
           }}
+        />
+      )}
+
+      {activePhotoModalStudent && (
+        <div className="fixed inset-0 z-[160] flex items-center justify-center p-4 bg-primary-950/70 backdrop-blur-md animate-fade-in">
+          <div className="bg-white rounded-[3rem] p-8 max-w-md w-full relative shadow-2xl border border-warm-200 text-center space-y-6">
+            <button onClick={() => setActivePhotoModalStudent(null)} className="absolute top-6 right-6 p-2 text-slate-300 hover:text-primary-900 transition-colors"><X className="w-6 h-6" /></button>
+            <div className="w-24 h-24 mx-auto rounded-full overflow-hidden bg-warm-100 border-4 border-warm-200 shadow-inner flex items-center justify-center">
+              {activePhotoModalStudent.info.photoUrl ? (
+                <StudentPortrait src={activePhotoModalStudent.info.photoUrl} name={activePhotoModalStudent.info.name} crop={activePhotoModalStudent.info.photoCrop} size="h-24 w-24" thumbnail />
+              ) : (
+                <UserCircle className="w-12 h-12 text-slate-400" />
+              )}
+            </div>
+            <div>
+              <h3 className="text-xl font-black text-slate-900 uppercase tracking-tight">{activePhotoModalStudent.info.name}</h3>
+              <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">Gestió de Fotografia i Perfil</p>
+            </div>
+
+            <div className="space-y-3">
+              <label className="w-full py-3.5 bg-primary-900 text-white rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-black transition-all shadow-lg flex items-center justify-center gap-2 cursor-pointer">
+                <Upload className="w-4 h-4" />
+                <span>Canviar Foto de Perfil</span>
+                <input
+                  type="file"
+                  accept=".png,.jpg,.jpeg,.webp,.gif,.bmp,.avif"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0];
+                    if (!file) return;
+                    try {
+                      const [image] = await readStudentPhotos(file, []);
+                      const photoUrl = await image.read();
+                      await archiveSessionDocument(file, 'foto-perfil');
+                      await onUpdateStudentField(activePhotoModalStudent.id, { info: { photoUrl, photoCrop: undefined } });
+                      setActivePhotoModalStudent((prev: any) => ({ ...prev, info: { ...prev.info, photoUrl, photoCrop: undefined } }));
+                    } catch (err) {
+                      alert("No s'ha pogut llegir la imatge.");
+                    }
+                  }}
+                />
+              </label>
+
+              {activePhotoModalStudent.info.photoUrl && (
+                <button
+                  onClick={async () => {
+                    if (confirm("Vols eliminar la foto d'aquest alumne?")) {
+                      await onUpdateStudentField(activePhotoModalStudent.id, { info: { photoUrl: '', photoCrop: undefined } });
+                      setActivePhotoModalStudent((prev: any) => ({ ...prev, info: { ...prev.info, photoUrl: '', photoCrop: undefined } }));
+                    }
+                  }}
+                  className="w-full py-3 bg-warm-100 text-red-600 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-red-50 transition-all"
+                >
+                  Eliminar Foto
+                </button>
+              )}
+
+              <button
+                onClick={() => {
+                  const studentId = activePhotoModalStudent.id;
+                  setActivePhotoModalStudent(null);
+                  onEditStudentDetails(studentId, 'personalitat');
+                }}
+                className="w-full py-3 bg-warm-100 text-slate-700 rounded-2xl font-black text-[10px] uppercase tracking-widest hover:bg-warm-200 transition-all flex items-center justify-center gap-2"
+              >
+                <Edit3 className="w-4 h-4 text-slate-500" />
+                <span>Obrir Fitxa / Perfil Complet</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+      {showPartialExportModal && (
+        <PartialExportModal
+          students={groupStudents}
+          className={activeGroupId === 'ALL' ? 'Tots els Alumnes' : (groups.find((g: any) => g.id === activeGroupId)?.name || 'Classe')}
+          trimester={trimester}
+          initialActiveTabId={viewMode === 'traits' ? 'personality_block' : activeTabId}
+          onUpdateStudentField={onUpdateStudentField}
+          onClose={() => setShowPartialExportModal(false)}
         />
       )}
     </div>

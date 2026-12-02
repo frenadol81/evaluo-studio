@@ -75,7 +75,8 @@ export const createStudent = (raw = {}, trimesterId = 2) => {
         planetaBlau: { narrative: raw.content?.planetaBlau?.narrative || raw.planetaBlauNarrative || "" },
         conference: raw.content?.conference || null,
         reading: raw.content?.reading || null,
-        mathRegister: raw.content?.mathRegister || null
+        mathRegister: raw.content?.mathRegister || null,
+        sectionDrafts: raw.content?.sectionDrafts || {}
       },
       state: {
         status: raw.state?.status || raw.status || (raw.generatedReport || raw.state?.generatedReport ? 'completed' : 'idle'),
@@ -95,7 +96,7 @@ export const createStudent = (raw = {}, trimesterId = 2) => {
   const savedTrimester = trimesters[trimesterId];
   const trimesterData = savedTrimester ? {
     ...savedTrimester,
-    content: { ...savedTrimester.content },
+    content: { sectionDrafts: {}, ...savedTrimester.content },
     state: { ...savedTrimester.state },
   } : {
     content: {
@@ -112,7 +113,8 @@ export const createStudent = (raw = {}, trimesterId = 2) => {
       planetaBlau: { narrative: "" },
       conference: null,
       reading: null,
-      mathRegister: null
+      mathRegister: null,
+      sectionDrafts: {}
     },
     state: {
       status: 'idle',

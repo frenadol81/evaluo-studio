@@ -99,6 +99,7 @@ export interface BatchStudent {
       comp?: string;
       date?: string;
     } | null;
+    sectionDrafts?: Record<string, { text: string; fingerprint?: string; updatedAt?: string }>;
   };
   state: {
     status: BatchStatus;
