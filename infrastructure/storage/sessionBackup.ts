@@ -8,10 +8,11 @@ type ExtraTable = typeof extraTables[number];
 type ExtraData = Record<ExtraTable, Array<Record<string, unknown>>>;
 const preferenceKeys = new Set([
   'evaluo_trimester', 'evaluo_tab_order', 'evaluo_drive_folder_id',
-  'evaluo_classroom_layouts', 'evaluo_classroom_history', 'pedagogic_rubrics_data',
+  'evaluo_classroom_layouts', 'evaluo_classroom_history', 'evaluo_classroom_view', 'pedagogic_rubrics_data',
   'pedagogic_snippets', 'custom_recommendations',
 ]);
-const isPreference = (key: string) => preferenceKeys.has(key) || key.startsWith('evaluo_pe_clothing_');
+const isPreference = (key: string) => preferenceKeys.has(key) || key.startsWith('evaluo_pe_clothing_') ||
+  key.startsWith('evaluo_planeta_sessions_');
 
 function readPreferences() {
   const preferences: Record<string, string> = {};

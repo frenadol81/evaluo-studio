@@ -1,5 +1,10 @@
 import { autoavaluacioPerNivell, comunicacioNivell2, implicacioPerNivell, organitzacioNivell2 } from '../planetaBlauFamilyWriting.js';
 
+export const planetaBlauWorkLabels = {
+  organitzo: 'Segueixo els passos',
+  implico: 'Participo i m’esforço',
+};
+
 export const RUBRIC_PLANETA_BLAU = {
   id: 'ambit_planeta_blau',
   title: 'Àmbit Planeta Blau',
@@ -112,8 +117,8 @@ export const RUBRIC_PLANETA_BLAU = {
       displayOptionsByLevel: { '2': organitzacioNivell2 },
       order: 5,
       block: 'manera_de_treballar',
-      label: 'S’ORGANITZA',
-      docentTitle: 'S’ORGANITZA',
+      label: planetaBlauWorkLabels.organitzo,
+      docentTitle: planetaBlauWorkLabels.organitzo,
       description: 'Consulta de consignes, seguiment de fases, compliment del rol i autonomia per organitzar la tasca.',
       whatEvaluates: 'Consultar les consignes i els recursos, seguir les fases de treball i complir les responsabilitats del rol.',
       senseEvidencies: "Encara no es disposa de prou evidències per valorar l'organització del treball.",
@@ -135,8 +140,8 @@ export const RUBRIC_PLANETA_BLAU = {
       displayOptionsByLevel: Object.fromEntries(implicacioPerNivell.map((frase, index) => [index + 1, frase])),
       order: 6,
       block: 'manera_de_treballar',
-      label: 'S’IMPLICA',
-      docentTitle: 'S’IMPLICA',
+      label: planetaBlauWorkLabels.implico,
+      docentTitle: planetaBlauWorkLabels.implico,
       description: 'Interès, perseverança, escolta, ajuda, cura del material i participació en la recollida.',
       whatEvaluates: 'Interès per les activitats, esforç i perseverança davant les dificultats, escolta i ajuda als companys, cura del material i participació en la recollida.',
       senseEvidencies: "Encara no es disposa de prou evidències per valorar la implicació en el treball compartit.",

@@ -17,7 +17,7 @@ import { parseEspaisRegister, type ParseEspaisResult } from './infrastructure/se
 import { parseConferenceRegister, type ParseConferencesResult } from './infrastructure/services/conferenceRegisterParser';
 import { parseReadingDocument, type ParseReadingResult } from './infrastructure/services/readingRegisterParser';
 import { getRubricsForTrimester } from './core/config/rubrics/index.js';
-import { healStudentTags } from './core/utils/rubricMatcher.js';
+import { healStudentTags, isOptionSelected } from './core/utils/rubricMatcher.js';
 import { signInWithGoogleDrive, downloadStudentPhotoFiles, type DrivePhotoFile } from './services/googleDriveService';
 import { 
   Layers, Users, Plus, LayoutDashboard, 
@@ -129,7 +129,10 @@ const App: React.FC = () => {
     classesCount: number;
     extras?: ReturnType<typeof parseSessionExtras>;
   } | null>(null);
-  const [importNotification, setImportNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
+  const [importNotification, setImportNotification] = useState<{
+    type: 'success' | 'error'; message: string;
+    photos?: { id: string | number; name: string; group?: string }[];
+  } | null>(null);
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isHeaderOpen, setIsHeaderOpen] = useState(true);
   const [newClassName, setNewClassName] = useState('');
@@ -1183,7 +1186,12 @@ const App: React.FC = () => {
       if (sessionData.unavailablePhotos) {
         setImportNotification({
           type: 'error',
-          message: `Còpia descarregada. ${sessionData.unavailablePhotos} fotos temporals ja no són accessibles. Torna a carregar-les abans d’exportar si les vols recuperar en un altre navegador.`,
+          message: `Còpia descarregada. Fotos que no s’han pogut incloure: ${sessionData.unavailablePhotos}.`,
+          photos: sessionData.students.filter(student => student.info.photoUrl?.startsWith('blob:')).map(student => ({
+            id: student.id,
+            name: student.info.name,
+            group: sessionData.groups.find(group => group.id === (student.info.groupId || student.groupId))?.name,
+          })),
         });
       }
     } catch (error) {
@@ -1538,6 +1546,21 @@ const App: React.FC = () => {
                                   ...nuances, ef_habits: mergeClothingEvidence(nuances.ef_habits, entry.text),
                                 } } }))) throw new Error('Perfil no disponible');
                               }
+                            }}
+                            onApplyPlanetaLevel={async (id, criterion, level) => {
+                              const rubric = getRubricsForTrimester(selectedTrimester).find(item => item.id === 'ambit_planeta_blau');
+                              const row = rubric?.data.find(item => item.id === criterion);
+                              const option = row?.options?.[level - 1];
+                              if (!row || !option) throw new Error('Rúbrica no disponible.');
+                              const saved = await handleUpdateStudentField(id, (current: any) => {
+                                const tags = (current.content.tags || []).filter((tag: string) =>
+                                  tag !== `pb_${criterion}_sense_evidencies` && tag !== `sense_evidencies_${criterion}` &&
+                                  !row.options.some((candidate: string) => isOptionSelected([tag], candidate, current.info.name)));
+                                const planetaBlauLevels = { ...current.content.planetaBlauLevels };
+                                delete planetaBlauLevels[criterion];
+                                return { content: { tags: [...tags, option], planetaBlauLevels } };
+                              });
+                              if (!saved) throw new Error('Perfil no disponible.');
                             }}
                             onImportPhotos={() => setShowDriveModal(true)}
                             onImportFiles={(files, groupId) => handleUploadLocalPhotos(files, files.length ? [] : ['No hi ha fotos compatibles a la carpeta.'], groupId)}
@@ -1972,13 +1995,24 @@ const App: React.FC = () => {
       )}
       {/* Notificació d'estat d'importació (sense bloquejar amb alert) */}
       {importNotification && (
-        <div className={`fixed bottom-8 right-8 z-[150] px-6 py-4 rounded-2xl shadow-2xl border text-sm font-bold flex items-center gap-3 animate-fade-in ${
+        <div className={`fixed bottom-4 right-4 z-[150] max-h-[65vh] max-w-[min(28rem,calc(100vw-2rem))] overflow-auto rounded-2xl border px-5 py-4 text-sm shadow-2xl animate-fade-in ${
           importNotification.type === 'success' 
             ? 'bg-emerald-900 text-emerald-100 border-emerald-700' 
             : 'bg-red-900 text-red-100 border-red-700'
         }`}>
-          <AlertCircle className="w-5 h-5 flex-shrink-0" />
-          <span>{importNotification.message}</span>
+          <div className="flex items-start gap-3">
+            <AlertCircle className="h-5 w-5 shrink-0" aria-hidden="true" />
+            <p role="status" className="flex-1 font-semibold">{importNotification.message}</p>
+            {importNotification.photos && <button type="button" aria-label="Tanca l’avís" onClick={() => setImportNotification(null)}
+              className="rounded p-1 hover:bg-white/15"><X className="h-4 w-4" /></button>}
+          </div>
+          {importNotification.photos && <details className="mt-3 border-t border-white/25 pt-2">
+            <summary className="cursor-pointer font-semibold">Informació de les fotos</summary>
+            <p className="mt-2">El navegador guardava un enllaç temporal per a aquestes fotos i ara no en pot recuperar la imatge. Torna a carregar-les i exporta una còpia nova.</p>
+            <ul className="mt-2 list-disc space-y-1 pl-5">
+              {importNotification.photos.map(photo => <li key={photo.id}>{photo.name}{photo.group && ` · ${photo.group}`}</li>)}
+            </ul>
+          </details>}
         </div>
       )}
 
