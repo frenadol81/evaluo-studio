@@ -234,7 +234,13 @@ export const buildPlanetaBlauReport = (student) => {
   const independent = ['investigo','comprenc','aplico','comunico'].filter(id => level(id) >= 3);
   const scope = independent.length === 4 ? 'En el treball científic es desenvolupa amb autonomia.' : '';
   if (scope && !nuances.investigo) investigation = investigation.replace(' de manera autònoma', '').replace(' amb autonomia', '');
-  const science = [scope, investigation, understanding, application, communicationText].filter(Boolean).join(' ');
+  // Combine related support needs instead of repeating the same introductory phrase.
+  if (level('investigo') === 2 && level('aplico') === 2 && !nuances.aplico)
+    application = application.replace(/^Amb orientació, aplica/, 'També l’acompanyem a aplicar').replace('i pensar com millorar-les', 'i a pensar com millorar-les');
+  let science = [scope, investigation, understanding, application, communicationText].filter(Boolean).join(' ');
+  if (['investigo','comprenc','aplico','comunico'].every(id => level(id) === 1 && !nuances[id])) {
+    science = 'En aquest procés, necessita que l’acompanyem amb freqüència per recollir les observacions, contrastar els resultats amb les prediccions i arribar a conclusions a partir de les proves. Amb aquest suport, treballa la comprensió de les idees científiques, la relació amb els fenòmens observats i l’aplicació dels aprenentatges quan participa a l’hora de proposar, provar o millorar solucions. L’ajuda continua sent necessària quan ha d’explicar què ha fet, què ha passat i què n’ha après.';
+  }
   let involvement = implicoText;
   if (level('organitzo') >= 3 && level('implico') >= 1 && level('implico') <= 2)
     involvement = 'Tot i aquesta autonomia, ' + involvement.charAt(0).toLowerCase() + involvement.slice(1);
