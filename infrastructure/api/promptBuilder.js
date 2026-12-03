@@ -11,7 +11,7 @@ import { RUBRIC_PLANETA_BLAU } from '../../core/config/rubrics/08_planeta_blau.j
 import { isOptionSelected } from '../../core/utils/rubricMatcher.js';
 import { getQualitativeReadingDescription } from '../../core/logic/decatypeCalc.js';
 import { GENERAL_REPORT_WRITING_RULES, MATH_REPORT_WRITING_RULES } from '../../core/config/reportWritingRules.js';
-import { MAKER_SYSTEM_INSTRUCTION, PLANETA_BLAU_SYSTEM_INSTRUCTION, PLANETA_BLAU_INITIAL_PHRASE, PLANETA_BLAU_FINAL_PHRASE } from '../../constants';
+import { MAKER_SYSTEM_INSTRUCTION, PLANETA_BLAU_SYSTEM_INSTRUCTION } from '../../constants';
 import { PLANETA_BLAU_FAMILY_WRITING_RULES } from '../../core/config/planetaBlauFamilyWriting.js';
 
 /**
@@ -431,11 +431,9 @@ Integra aquestes evidències d'evolució al llarg del redactat.
 - Menciona TOTS els ítems i matisos avaluats. No ometis cap dada d'investigació, idees científiques, resolució de reptes, comunicació o treball cooperatiu.
 - Descriu honestament tant els punts forts com els aspectes a consolidar amb to constructiu.
 - Parla de reptes, experiments i investigacions en plural.
-- Comença OBLIGATÒRIAMENT amb aquesta FRASE INICIAL literal:
-"${PLANETA_BLAU_INITIAL_PHRASE.replace('{nom_final}', studentFirstName)}"
+- Situa els tres reptes sense atribuir accions no acreditades.
 - A continuació, narra el procés d'aprenentatge de ${studentFirstName}. L'autoavaluació s'integra dins de la dinàmica de treball (paràgraf 4).
-- Finalitza OBLIGATÒRIAMENT i SENSE EXCEPCIÓ amb aquesta FRASE FINAL literal de cloenda blindada (res no pot anar després):
-"${PLANETA_BLAU_FINAL_PHRASE.replace('{nom_final}', studentFirstName)}"
+- Acaba amb un encoratjament breu personalitzat, sense comiat institucional fix.
 
 ### FILOSOFIA:
 ${PLANETA_BLAU_SYSTEM_INSTRUCTION}
@@ -600,8 +598,7 @@ ${hasPlanetaBlauData ? `
    - Situa aquesta secció com un bloc independent separat consecutiu just després de Maker (o al final de l'informe si l'alumne no té Maker).
    - Situa els reptes estudiats i descriu la participació individual d'acord amb les evidències.
    - Integra tots els aprenentatges valorats i els matisos docents en el relat.
-   - Tanca amb aquesta frase de comiat:
-   "Ha estat un plaer compartir aquest espai amb tu, ${studentFirstName}. Continua fent-te preguntes i provant les teves idees!"
+   - Acaba amb un missatge breu d'encoratjament coherent amb les evidències, sense fórmula fixa.
 ` : ""}
 
 ### DADES DE L'ALUMNE:
