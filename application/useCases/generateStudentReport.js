@@ -1,3 +1,4 @@
+import { REPORT_FLUENCY_RULES } from '../../core/config/reportWritingRules.js';
 import { reportFingerprint } from './reportFingerprint.js';
 
 import { calculatePromptConfig } from '../../core/logic/toneMatrix.js';
@@ -50,7 +51,7 @@ export const executeGenerateReport = async (student, configUI, trimester = 2) =>
         : SYSTEM_INSTRUCTION;
 
       generatedText = await callGeminiAPI(promptText, {
-        systemInstruction: finalSystemInstruction,
+        systemInstruction: finalSystemInstruction + '\n\n' + REPORT_FLUENCY_RULES,
         temperature,
         topP
       });
@@ -108,7 +109,7 @@ export const executeGeneratePartialReport = async (
     const finalSystemInstruction = (isPureMaker ? MAKER_SYSTEM_INSTRUCTION : SYSTEM_INSTRUCTION) + partialOverride;
 
     let generatedText = await callGeminiAPI(promptText, {
-      systemInstruction: finalSystemInstruction,
+      systemInstruction: finalSystemInstruction + '\n\n' + REPORT_FLUENCY_RULES,
       temperature,
       topP
     });
