@@ -227,13 +227,18 @@ export const buildPlanetaBlauReport = (student) => {
     ? appendObservation('Acompanyem igualment aquest procés de manera freqüent quan ha d’explicar què ha fet, què ha passat i què n’ha après.', 'comunico')
     : comunicoText;
   // Group adjacent independent actions without repeating the same marker.
-  if (level('investigo') >= 3 && level('comprenc') >= 3 && !nuances.comprenc) understanding = understanding.replace(' amb autonomia.', '.');
-  if (level('investigo') >= 3 && level('aplico') >= 3 && !nuances.aplico) application = application.replace(' amb autonomia', '');
-  const communicationText = level('investigo') >= 3 && level('comunico') === 3 && !nuances.comunico ? communication.replace('amb autonomia, ordre i claredat', 'amb ordre i claredat') : communication;
+  if (level('investigo') >= 3 && level('comprenc') >= 3 && !nuances.comprenc) understanding = understanding.replace(' amb autonomia.', ' sense necessitat de suport.');
+  if (level('investigo') >= 3 && level('aplico') >= 3 && !nuances.aplico) application = application.replace(' amb autonomia', ' de manera independent');
+  let communicationText = level('investigo') >= 3 && level('comunico') === 3 && !nuances.comunico ? communication.replace('explica amb autonomia, ordre i claredat', 'explica sense ajuda, amb ordre i claredat,') : communication;
   // Clarify the scope of independence for all explicitly independent scientific actions.
   const independent = ['investigo','comprenc','aplico','comunico'].filter(id => level(id) >= 3);
-  const scope = independent.length === 4 ? 'En el treball científic es desenvolupa amb autonomia.' : '';
-  if (scope && !nuances.investigo) investigation = investigation.replace(' de manera autònoma', '').replace(' amb autonomia', '');
+  const scope = independent.length === 4 && !['investigo','comprenc','aplico','comunico'].some(id => nuances[id]) ? 'En el treball científic es desenvolupa amb autonomia.' : '';
+  if (scope) {
+    investigation = investigation.replace(' de manera autònoma', '').replace(' amb autonomia', '');
+    understanding = understanding.replace(' sense necessitat de suport.', '.');
+    application = application.replace(' de manera independent', '');
+    communicationText = communicationText.replace('sense ajuda, amb ordre i claredat,', 'amb ordre i claredat');
+  }
   // Combine related support needs instead of repeating the same introductory phrase.
   if (level('investigo') === 2 && level('aplico') === 2 && !nuances.aplico)
     application = application.replace(/^Amb orientació, aplica/, 'També l’acompanyem a aplicar').replace('i pensar com millorar-les', 'i a pensar com millorar-les');
