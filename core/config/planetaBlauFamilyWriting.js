@@ -17,7 +17,7 @@ export const autoavaluacioPerNivell = [
 ];
 
 
-export const PLANETA_BLAU_WRITING_RULES_VERSION = '2026-12-03-v2';
+export const PLANETA_BLAU_WRITING_RULES_VERSION = '2026-12-03-v3';
 
 // Les frases de visualització de la rúbrica i les etiquetes històriques es mantenen intactes.
 export const PLANETA_BLAU_FAMILY_PHRASES = {
@@ -31,7 +31,7 @@ export const PLANETA_BLAU_FAMILY_PHRASES = {
   "A l’hora d’investigar, necessita que l’acompanyem amb freqüència per recollir les observacions, contrastar els resultats amb les prediccions inicials i arribar a conclusions a partir de les proves.",
   "Recull les observacions i els resultats dels experiments. Amb orientació, els compara amb les seves idees inicials i n’extreu conclusions senzilles.",
   "Recull i compara les observacions amb autonomia, contrasta els resultats amb les seves prediccions i justifica les conclusions a partir de les proves.",
-  "Recull i interpreta els resultats amb autonomia, els contrasta amb les prediccions i justifica les conclusions amb les proves. Sap distingir què permeten afirmar els resultats i què encara cal comprovar."
+  "Recull i interpreta els resultats amb autonomia, els contrasta amb les prediccions i justifica les conclusions amb les proves. Distingeix què permeten afirmar els resultats i què encara cal comprovar."
  ],
  aplico: [
   "A l’hora de resoldre els reptes, necessita orientació freqüent per aplicar els aprenentatges i participar a l’hora de proposar, provar o millorar una solució.",
@@ -41,20 +41,20 @@ export const PLANETA_BLAU_FAMILY_PHRASES = {
  ],
  comunico: [
   "Quan comparteix els descobriments, encara necessita ajuda freqüent per explicar què ha fet, què ha passat i què n’ha après.",
-  "Sap transmetre les idees principals dels seus descobriments. El següent pas és ordenar millor les explicacions, seguir amb cura els passos del mètode científic i fer servir el vocabulari específic amb més precisió.",
+  "Quan comparteix els descobriments, transmet les idees principals. El següent pas és ordenar millor les explicacions, seguir amb cura els passos del mètode científic i fer servir el vocabulari específic amb més precisió.",
   "A l’hora de compartir els descobriments, explica amb autonomia, ordre i claredat què ha fet, què ha passat i què n’ha après, fent servir el vocabulari científic treballat.",
   "Quan comparteix els descobriments, explica el procés i els resultats amb precisió i tria les paraules, els dibuixos o els exemples que ajuden els altres a entendre què ha après."
  ],
  organitzo: [
   "Pel que fa a la manera de treballar, encara necessita un acompanyament continuat per consultar les consignes, seguir les fases de l’activitat i assumir les responsabilitats del seu rol dins l’equip.",
   "Els recordatoris freqüents l’ajuden a orientar-se en les diferents fases de l’activitat i a mantenir la feina ordenada.",
-  "Pel que fa a la manera de treballar, sap organitzar-se amb autonomia, consultar les consignes i els recursos, seguir els passos de les activitats i assumir les responsabilitats del seu rol dins l’equip.",
+  "Pel que fa a la manera de treballar, s’organitza amb autonomia: consulta les consignes i els recursos, segueix els passos de les activitats i assumeix les responsabilitats del seu rol dins l’equip.",
   "Organitza la feina amb autonomia, consulta les consignes i assumeix el seu rol; també es fixa en com avança l’equip i proposa ajustos quan cal."
  ],
  implico: [
   "En la majoria de les activitats li ha costat implicar-se en la feina compartida i mantenir l’esforç davant les dificultats. Necessita acompanyament freqüent per participar activament, escoltar i ajudar els companys i assumir una responsabilitat fins al final de l’activitat, incloses la cura i la recollida del material.",
   "En algunes sessions ha contribuït activament a fer avançar l’equip, mentre que en moltes altres li ha costat participar prou o mantenir l’esforç quan han sorgit dificultats. Continuarem treballant perquè aquesta implicació sigui més constant, col·labori amb els companys i assumeixi les seves responsabilitats fins que el grup hagi acabat la feina i recollit el material.",
-  "En general, s’implica amb interès en les propostes de l’equip i manté l’esforç quan apareixen dificultats. Escolta els companys i els dona un cop de mà quan ho necessiten. Manté aquesta actitud fins al final de l’activitat, té cura del material i participa amb responsabilitat en la recollida.",
+  "En general, s’interessa per les propostes de l’equip i persevera quan apareixen dificultats. Escolta els companys i els dona un cop de mà quan ho necessiten. Aquesta bona disposició es manté fins al final de l’activitat, té cura del material i participa amb responsabilitat en la recollida.",
   "Ens agrada veure com contribueix al bon funcionament de l’equip. Pren la iniciativa quan l’equip troba dificultats, escolta i ajuda els companys i facilita que tothom pugui participar i aportar idees. Aquesta actitud es manté fins al final de l’activitat, també en la cura i la recollida del material."
  ],
  autoavaluacio: [
@@ -72,6 +72,7 @@ export const PLANETA_BLAU_FAMILY_WRITING_RULES = `
 - Integra les observacions del mestre al paràgraf corresponent: si concreten una valoració, conserva'n el matís i evita repetir la frase general. Si afegeixen informació, conserva-la. No neutralitzis ni suavitzis la intensitat real de les dificultats.
 - Fes servir frases de llargada variada, connectors amb sentit i llenguatge entenedor. Mantén un registre de docent, no de rúbrica. Descriu dificultats amb accions observables i propers passos. Revisa fidelitat, coherència i repeticions.
 - Prefereix verbs concrets a noms encadenats: proposar, provar i millorar. Fes servir «fent servir» o «utilitzant» en lloc de «fent ús de». Escriu «dona» sense accent. Evita repetir autonomia o pel seu compte: agrupa accions autònomes sense perdre el nivell de suport. Alterna «el següent pas és», «continuarem treballant» i «l’acompanyarem» en lloc de repetir «caldrà». Expressa valoració afectuosa vinculada a conductes acreditades (ens agrada veure com ajuda els companys), mai elogis genèrics inventats.
+- Evita repetir «sap», «és capaç de», «necessita» o els mateixos inicis de frase. Expressa les accions directament i agrupa les que comparteixen un nivell de suport, sense perdre cap matís.
 - Frases de referència per a cada nivell:
 ${Object.entries(PLANETA_BLAU_FAMILY_PHRASES).map(([id, phrases]) => id + ': ' + phrases.map((p, i) => (i + 1) + '. ' + p).join(' | ')).join('\n')}
 `;
