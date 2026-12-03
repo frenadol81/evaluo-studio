@@ -119,7 +119,7 @@ export const buildPlanetaBlauReport = (student) => {
     }
 
     // 3. Cercar les opcions seleccionades dins dels tags de l'estudiant
-    const rowOptions = criterion.options || [];
+    const rowOptions = [...(criterion.options || []), ...Object.values(criterion.optionsByLevel || {})];
     let matchingOptions = rowOptions.filter(opt => {
       const cleanOpt = cleanDiagnosticTags(opt);
       if (tags.includes(opt) || tags.includes(cleanOpt)) return true;
@@ -131,7 +131,7 @@ export const buildPlanetaBlauReport = (student) => {
     });
 
     // Compatibilitat amb etiquetes històriques o diagnòstiques de l'autoavaluació
-    if (cid === 'autoavaluacio' && matchingOptions.length === 0) {
+    if (cid === 'autoavaluacio' && matchingOptions.length === 0 && !Object.values(criterion.displayOptionsByLevel || {}).some(option => tags.includes(option)) && !criterion.optionsByLevel?.[pbLevels[cid]]) {
       if (tags.some(t => /\brealisme\b/i.test(t)) || pbLevels['autoavaluacio'] === '4') {
         matchingOptions = [criterion.optionsByLevel['4']];
       } else if (tags.some(t => /infravaloraci[oó]/i.test(t)) || pbLevels['autoavaluacio'] === '3') {
@@ -144,7 +144,7 @@ export const buildPlanetaBlauReport = (student) => {
     }
 
     const levels = Object.entries(criterion.optionsByLevel || {})
-      .filter(([level, option]) => matchingOptions.includes(option) || matchingOptions.includes(rowOptions[Number(level) - 1]) || (criterion.displayOptionsByLevel?.[level] && tags.includes(criterion.displayOptionsByLevel[level])))
+      .filter(([level, option]) => matchingOptions.includes(option) || matchingOptions.includes((criterion.options || [])[Number(level) - 1]) || (criterion.displayOptionsByLevel?.[level] && tags.includes(criterion.displayOptionsByLevel[level])))
       .map(([level]) => level);
     if (levels.length === 0 && criterion.optionsByLevel?.[pbLevels[cid]]) {
       levels.push(pbLevels[cid]);
@@ -202,8 +202,8 @@ export const buildPlanetaBlauReport = (student) => {
   if (level('investigo') >= 2 && firstName !== "l'alumne/a") {
     const followUp = {
       2: 'Amb orientació, els compara amb les seves idees inicials i n’extreu conclusions senzilles.',
-      3: 'Els compara amb autonomia, els contrasta amb les seves prediccions i justifica les conclusions a partir de les proves.',
-      4: 'Els interpreta amb autonomia, els contrasta amb les prediccions i justifica les conclusions amb les proves. Sap distingir què permeten afirmar els resultats i què encara cal comprovar.'
+      3: 'Els contrasta amb les seves prediccions de manera autònoma i justifica les conclusions a partir de les proves.',
+      4: 'Els interpreta amb autonomia, els contrasta amb les prediccions i justifica les conclusions amb les proves. Distingeix què permeten afirmar els resultats i què encara cal comprovar.'
     };
     investigation = appendObservation(firstName + ' ha recollit les observacions i els resultats dels experiments. ' + followUp[level('investigo')], 'investigo');
   }
@@ -211,9 +211,9 @@ export const buildPlanetaBlauReport = (student) => {
   if (level('investigo') === 2 && level('comprenc') === 2)
     understanding = appendObservation('Aquest acompanyament també l’ajuda a avançar en la comprensió de les idees científiques treballades i a explicar què ha passat als experiments i per què.', 'comprenc');
   else if (level('investigo') >= 3 && level('comprenc') === 2)
-    understanding = appendObservation('Tot i aquesta autonomia a l’hora d’investigar, va avançant en la comprensió de les idees científiques treballades i encara necessita suport per explicar què ha passat als experiments i per què.', 'comprenc');
+    understanding = appendObservation('En la comprensió de les idees científiques, en canvi, va avançant i encara necessita suport per explicar què ha passat als experiments i per què.', 'comprenc');
   else if (level('investigo') >= 3 && level('comprenc') === 1)
-    understanding = appendObservation('Tot i aquesta autonomia en la investigació, necessita acompanyament freqüent per entendre les idees científiques i relacionar-les amb els fenòmens observats.', 'comprenc');
+    understanding = appendObservation('En canvi, necessita acompanyament freqüent per entendre les idees científiques i relacionar-les amb els fenòmens observats.', 'comprenc');
   else if (level('investigo') === 1 && level('comprenc') === 1)
     understanding = appendObservation('També necessita aquest acompanyament freqüent per comprendre les idees científiques treballades i relacionar-les amb allò que observa.', 'comprenc');
   let application = aplicoText;
@@ -222,7 +222,7 @@ export const buildPlanetaBlauReport = (student) => {
   else if (level('aplico') === 3 && level('comprenc') >= 1 && level('comprenc') <= 2)
     application = appendObservation('En la resolució dels reptes, en canvi, aplica els aprenentatges amb autonomia per proposar solucions, posar-les a prova i introduir-hi millores a partir dels resultats.', 'aplico');
   else if (level('aplico') === 1 && level('investigo') === 1)
-    application = appendObservation('Aquest suport freqüent també és necessari a l’hora d’aplicar els aprenentatges als reptes i participar a l’hora de proposar, provar o millorar una solució.', 'aplico');
+    application = appendObservation('Aquest suport freqüent també és necessari per aplicar els aprenentatges als reptes i participar quan es proposen, es proven o es milloren solucions.', 'aplico');
   const communication = level('comunico') === 1 && level('investigo') === 1 && level('aplico') === 1
     ? appendObservation('Acompanyem igualment aquest procés de manera freqüent quan ha d’explicar què ha fet, què ha passat i què n’ha après.', 'comunico')
     : comunicoText;
@@ -230,7 +230,11 @@ export const buildPlanetaBlauReport = (student) => {
   if (level('investigo') >= 3 && level('comprenc') >= 3 && !nuances.comprenc) understanding = understanding.replace(' amb autonomia.', '.');
   if (level('investigo') >= 3 && level('aplico') >= 3 && !nuances.aplico) application = application.replace(' amb autonomia', '');
   const communicationText = level('investigo') >= 3 && level('comunico') === 3 && !nuances.comunico ? communication.replace('amb autonomia, ordre i claredat', 'amb ordre i claredat') : communication;
-  const science = [investigation, understanding, application, communicationText].filter(Boolean).join(' ');
+  // Clarify the scope of independence for all explicitly independent scientific actions.
+  const independent = ['investigo','comprenc','aplico','comunico'].filter(id => level(id) >= 3);
+  const scope = independent.length === 4 ? 'En el treball científic es desenvolupa amb autonomia.' : '';
+  if (scope && !nuances.investigo) investigation = investigation.replace(' de manera autònoma', '').replace(' amb autonomia', '');
+  const science = [scope, investigation, understanding, application, communicationText].filter(Boolean).join(' ');
   let involvement = implicoText;
   if (level('organitzo') >= 3 && level('implico') >= 1 && level('implico') <= 2)
     involvement = 'Tot i aquesta autonomia, ' + involvement.charAt(0).toLowerCase() + involvement.slice(1);
@@ -240,7 +244,12 @@ export const buildPlanetaBlauReport = (student) => {
     if (level('implico') === 3) involvement = involvement.replace(/^En general, /, 'Malgrat que encara necessita suport per organitzar-se, ');
     else involvement = 'Això no impedeix que tingui un paper molt positiu en la feina compartida. ' + involvement.replace(/^Ens agrada veure com contribueix al bon funcionament de l’equip\. /, '');
   }
-  const teamwork = [organitzoText, involvement].filter(Boolean).join(' ');
+  let organisation = organitzoText;
+  if (level('organitzo') === 3 && level('investigo') >= 3 && !nuances.organitzo)
+    organisation = organisation.replace('s’organitza amb autonomia:', 's’organitza sense necessitat d’ajuda:');
+  if (level('organitzo') >= 3 && level('implico') >= 1 && level('implico') <= 2)
+    involvement = involvement.replace(/^Tot i aquesta autonomia, /, 'Tot i aquesta capacitat d’organització, ');
+  const teamwork = [organisation, involvement].filter(Boolean).join(' ');
   let endings;
   if (level('implico') === 1 || level('implico') === 2) endings = [
     'T’animem a compartir les teves idees i a mantenir l’esforç, també quan les coses no surten a la primera!',
