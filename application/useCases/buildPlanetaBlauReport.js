@@ -170,7 +170,7 @@ export const buildPlanetaBlauReport = (student) => {
       if (hasPassive || hasEffort) {
         text = hasPassive ? 'Al llarg de les sessions, la seva participació ha estat sovint molt discreta i ha necessitat estímuls continuats per involucrar-se en les propostes de l’equip. Tot i que hi ha hagut moments en què s’ha esforçat i ha contribuït a la feina compartida, en moltes activitats li ha costat mantenir aquesta implicació, especialment davant les dificultats.' : 'La seva implicació ha estat força limitada i poc constant. En algunes sessions ha contribuït a fer avançar l’equip, mentre que en moltes altres li ha costat participar prou i mantenir l’esforç davant les dificultats dels experiments.';
         if (hasPassive && hasEffort) text += ' L’esforç i la dedicació durant els experiments també han estat força limitats i poc constants.';
-        text += ' Caldrà treballar perquè pugui assumir un paper més actiu i constant, col·laborar amb els companys i mantenir les seves responsabilitats fins que el grup hagi acabat la feina i recollit el material.';
+        text += ' L’acompanyarem perquè pugui assumir un paper més actiu i constant, col·laborar amb els companys i mantenir les seves responsabilitats fins que el grup hagi acabat la feina i recollit el material.';
         notes = notes.filter(n => ![passive, effort].includes(canonical(n)));
       }
     }
@@ -222,11 +222,15 @@ export const buildPlanetaBlauReport = (student) => {
   else if (level('aplico') === 3 && level('comprenc') >= 1 && level('comprenc') <= 2)
     application = appendObservation('En la resolució dels reptes, en canvi, aplica els aprenentatges amb autonomia per proposar solucions, posar-les a prova i introduir-hi millores a partir dels resultats.', 'aplico');
   else if (level('aplico') === 1 && level('investigo') === 1)
-    application = appendObservation('Aquest suport freqüent també és necessari a l’hora d’aplicar els aprenentatges als reptes i participar en la proposta, la prova o la millora d’una solució.', 'aplico');
+    application = appendObservation('Aquest suport freqüent també és necessari a l’hora d’aplicar els aprenentatges als reptes i participar a l’hora de proposar, provar o millorar una solució.', 'aplico');
   const communication = level('comunico') === 1 && level('investigo') === 1 && level('aplico') === 1
     ? appendObservation('Acompanyem igualment aquest procés de manera freqüent quan ha d’explicar què ha fet, què ha passat i què n’ha après.', 'comunico')
     : comunicoText;
-  const science = [investigation, understanding, application, communication].filter(Boolean).join(' ');
+  // Group adjacent independent actions without repeating the same marker.
+  if (level('investigo') >= 3 && level('comprenc') >= 3 && !nuances.comprenc) understanding = understanding.replace(' amb autonomia.', '.');
+  if (level('investigo') >= 3 && level('aplico') >= 3 && !nuances.aplico) application = application.replace(' amb autonomia', '');
+  const communicationText = level('investigo') >= 3 && level('comunico') === 3 && !nuances.comunico ? communication.replace('amb autonomia, ordre i claredat', 'amb ordre i claredat') : communication;
+  const science = [investigation, understanding, application, communicationText].filter(Boolean).join(' ');
   let involvement = implicoText;
   if (level('organitzo') >= 3 && level('implico') >= 1 && level('implico') <= 2)
     involvement = 'Tot i aquesta autonomia, ' + involvement.charAt(0).toLowerCase() + involvement.slice(1);
@@ -234,7 +238,7 @@ export const buildPlanetaBlauReport = (student) => {
     involvement = involvement.replace(/^En general, /, 'En el treball compartit, ');
   else if (level('organitzo') >= 1 && level('organitzo') <= 2 && level('implico') >= 3) {
     if (level('implico') === 3) involvement = involvement.replace(/^En general, /, 'Malgrat que encara necessita suport per organitzar-se, ');
-    else involvement = 'Això no impedeix que tingui un paper molt positiu en la feina compartida. ' + involvement.replace(/^Valorem molt positivament la seva manera d’implicar-se en la feina compartida\. /, '');
+    else involvement = 'Això no impedeix que tingui un paper molt positiu en la feina compartida. ' + involvement.replace(/^Ens agrada veure com contribueix al bon funcionament de l’equip\. /, '');
   }
   const teamwork = [organitzoText, involvement].filter(Boolean).join(' ');
   let endings;
