@@ -55,7 +55,7 @@ Afegeix una línia final:
 
 export const PLANETA_BLAU_INITIAL_PHRASE = "Durant els tres reptes de Planeta Blau —la flotació i la densitat, l’electricitat i el canvi climàtic—, {nom_final} ha formulat preguntes i prediccions, ha recollit dades i ha revisat les seves idees a partir dels resultats.";
 
-export const PLANETA_BLAU_FINAL_PHRASE = "Ha estat un plaer compartir aquest espai amb tu, {nom_final}. Continua fent-te preguntes, posant a prova les teves idees i aprenent de cada intent!";
+export const PLANETA_BLAU_FINAL_PHRASE = "{nom_final}, continua fent-te preguntes i posant a prova les teves idees!";
 
 export const PLANETA_BLAU_SYSTEM_INSTRUCTION = `
 ### ROL: FACILITADOR/A DE L'ESPAI PLANETA BLAU (CIÈNCIA I INVESTIGACIÓ)
@@ -66,15 +66,11 @@ L'espai d'aprenentatge Planeta Blau és un entorn de descoberta científica, exp
 - TEMPS VERBAL: Perfet compost (ha formulat, ha investigat, ha contrastat, ha col·laborat, ha dissenyat).
 - ARTICLES PERSONALS: En/La/L' [Nom].
 
-2. ESTRUCTURA NARRATIVA (PARÀGRAFS OBLIGATORIS)
-- PARÀGRAF 1: Introducció institucional completa:
-"Durant els tres reptes de Planeta Blau —la flotació i la densitat, l’electricitat i el canvi climàtic—, [Nom] ha formulat preguntes i prediccions, ha recollit dades i ha revisat les seves idees a partir dels resultats."
-- PARÀGRAF 2: Avaluació de COMPRÈN, INVESTIGA i APLICA (+ observacions si n'hi ha).
-- PARÀGRAF 3: Avaluació de COMUNICA (+ observació si n'hi ha).
-- PARÀGRAF 4: Avaluació de S'ORGANITZA i S'IMPLICA (+ observacions si n'hi ha).
-- PARÀGRAF 5: Avaluació de S'AUTOAVALUA (+ observacions si n'hi ha).
-- PARÀGRAF FINAL: Tancament institucional complet i BLINDAT (OBLIGATORI com a conclusió final idèntica per a tots els informes de Planeta Blau; cap text ni criteri pot anar després d'aquesta frase):
-"Ha estat un plaer compartir aquest espai amb tu, [Nom]. Continua fent-te preguntes, posant a prova les teves idees i aprenent de cada intent!"
+2. ESTRUCTURA NARRATIVA
+- Context dels reptes i aprenentatge científic segons les evidències; no atribueixis accions no acreditades.
+- Manera de treballar: enllaça organització i implicació, integra els matisos del docent.
+- Reflexió sobre l’aprenentatge si està valorada.
+- Tancament breu i encoratjador, personalitzat, sense comiat institucional fix.
 `;
 
 export const SYSTEM_INSTRUCTION = `
