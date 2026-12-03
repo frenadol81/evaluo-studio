@@ -1,0 +1,33 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildPlanetaBlauReport } from '../application/useCases/buildPlanetaBlauReport.js';
+import { normalizeReportVocabulary } from '../core/utils/reportVocabulary.js';
+import { RUBRIC_PLANETA_BLAU } from '../core/config/rubrics/08_planeta_blau.js';
+import { reportFingerprint } from '../application/useCases/reportFingerprint.js';
+const ids=['comprenc','investigo','aplico','comunico','organitzo','implico','autoavaluacio'];
+const fixture=(levels,extra={})=>({info:{name:'Alumne Prova 4º A'},content:{planetaBlauLevels:Object.fromEntries(ids.map((id,i)=>[id,String(levels[i])])),...extra}});
+test('automatic reports: all 16,384 single-level profiles',()=>{
+ for(let n=0;n<4**7;n++){
+  const t=buildPlanetaBlauReport(fixture(ids.map((_,i)=>Math.floor(n/4**i)%4+1)));
+  assert.equal(t.split('\n\n').length,4);
+  assert.doesNotMatch(t,/\bsap\b|ha estat un plaer|idees de ciències|undefined|\{nom\}|,\s*,/i);
+ }
+});
+test('historical tags and explicit levels agree',()=>{
+ for(const criterion of RUBRIC_PLANETA_BLAU.data)for(const [lev,tag] of Object.entries(criterion.optionsByLevel)){
+  assert.equal(buildPlanetaBlauReport({info:{name:'Alumne Prova'},content:{tags:[tag]}}),buildPlanetaBlauReport({info:{name:'Alumne Prova'},content:{planetaBlauLevels:{[criterion.id]:lev}}}));
+ }
+});
+test('preserves custom wording, explicit missing evidence and teacher observations',()=>{
+ const t=buildPlanetaBlauReport({info:{name:'Alumne'},content:{planetaBlauLevels:{comprenc:'sense_evidencies'},customPhrases:{aplico:'{nom} té una frase docent.'}}});
+ assert.match(t,/no es disposa de prou evidències/);
+ assert.match(t,/Alumne té una frase docent/);
+ const note="Durant les sessions de Planeta Blau ha mantingut una actitud sovint passiva, participant de manera molt discreta i requerint estímuls continus per involucrar-se en les propostes de l'equip.";
+ const notes=buildPlanetaBlauReport(fixture([1,1,1,1,2,2,4],{nuances:{implico:[note,'Nota específica.','Nota específica.']}}));
+ assert.match(notes,/estímuls continuats/);
+ assert.equal(notes.split('Nota específica.').length,2);
+});
+test('old greeting and cached reports',()=>{
+ assert.equal(normalizeReportVocabulary('Text.\n\nHa estat un plaer compartir aquest espai amb tu, Alumne. Continua!'),'Text.\n\nContinua!');
+ assert.equal(JSON.parse(reportFingerprint(fixture([2,2,2,2,3,2,4]),{},1)).rulesVersion,'2026-12-03-v2');
+});
