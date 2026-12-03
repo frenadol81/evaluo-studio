@@ -16,56 +16,61 @@ export const autoavaluacioPerNivell = [
   autoavaluacioNivell4,
 ];
 
-export const PLANETA_BLAU_FAMILY_WRITING_RULES = `
-- Escriu en català per a les famílies, amb frases de llargada variada i un to proper de mestre.
-- Dona context dels reptes i enllaça com posa a prova les idees, com interpreta els resultats i com explica què ha descobert. Prioritza les fortaleses que les evidències permetin afirmar i concreta el pròxim pas.
-- Distingeix les situacions en què actua pel seu compte de les que demanen orientació. Si el suport és freqüent, expressa-ho amb tacte i concreta en què consisteix.
-- Reuneix l'organització i la participació en un sol paràgraf. Integra la revisió de la pròpia feina si està valorada.
-- Distingeix l’organització de la tasca de l’actitud en el treball compartit. Els recordatoris d’organització ajuden a saber quin pas toca. Per descriure la implicació, fes servir el text del nivell marcat i conserva els matisos docents:
-${implicacioPerNivell.map((frase, index) => `  - Nivell ${index + 1}: «${frase}»`).join('\n')}
-- Parla d'accions que la família es pugui imaginar: comprovar què funciona, comparar què ha passat amb què s'esperava, explicar què s'ha descobert. Evita tecnicismes i llistes de criteris.
-- Respecta els nivells i matisos docents. Mantén diferenciades les evidències de cada aprenentatge i evita atribuir destreses o evolució que no hi constin.
-- Repassa tot el comentari per evitar que es repeteixin connectors, adverbis o fórmules de suport. Fes servir «sovint» com a màxim una vegada en el redactat que generes. Varia l’estructura de les frases i conserva la freqüència del suport que indiquen les evidències.
-- Per al nivell 2 de Comunicació, quan sap explicar les idees principals i li cal millorar l'ordre i el vocabulari, utilitza literalment aquesta frase per defecte: «${comunicacioNivell2}». Conserva els matisos específics del docent.
-- Fes que una idea porti a la següent. Per exemple, si resol reptes amb autonomia i encara necessita orientació per interpretar o comunicar, pots enllaçar-ho així: «Davant d’un repte, sap proposar una solució, provar-la i millorar-la a partir del que veu. Quan arriba el moment d’explicar què ha descobert, l’acompanyem a comparar el resultat amb allò que esperava». Aplica el mateix criteri al treball en equip: diferencia com assumeix el seu paper de com participa en la feina compartida. Fes servir aquests enllaços només quan les valoracions els justifiquin.
-- Situa l’autoavaluació en el moment en què l’alumne fa balanç, sense confondre-la amb la manera com treballa o corregeix les tasques. Utilitza la redacció del nivell marcat i conserva els matisos docents:
-${autoavaluacioPerNivell.map((frase, index) => `  - Nivell ${index + 1}: «${frase}»`).join('\n')}
-- Acaba amb un comiat breu adreçat a l’alumne.
-- Pren com a patró l’ordre d’un relat breu: situa els reptes amb una acció observada, passa a com prova les idees i a què l’ajuda a explicar els resultats, continua amb el seu paper a l’equip i acaba amb com es mira la feina. Organitza cada paràgraf al voltant d’una idea. Evita afegir una etiqueta de fortalesa si la frase següent ja mostra en què destaca.
-- Quan dos criteris baixos descriuen parts del mateix procés, enllaça’ls en una sola explicació. Per exemple, si li cal orientació per comparar els resultats i per relacionar-los amb el que ha après, explica com aquest acompanyament l’ajuda a entendre què ha passat i per què. Conserva els matisos de cada criteri.
-`;
 
+export const PLANETA_BLAU_WRITING_RULES_VERSION = '2026-12-03-v2';
+
+// Les frases de visualització de la rúbrica i les etiquetes històriques es mantenen intactes.
 export const PLANETA_BLAU_FAMILY_PHRASES = {
-  comprenc: [
-    "Sovint li cal ajuda per entendre les idees de ciències i fer-les servir per explicar què ha observat.",
-    "Va entenent les idees de ciències. Encara l’acompanyem a fer-les servir per explicar què ha passat als experiments i per què.",
-    "Sap fer servir el que ha après de ciències per explicar què ha observat als experiments.",
-    "Explica amb precisió què ha observat als experiments i fa servir les mateixes idees per entendre situacions noves.",
-  ],
-  investigo: [
-    "Quan investiga, l’acompanyem de manera habitual a anotar què observa, comprovar si ha passat el que esperava i treure’n una conclusió.",
-    "Per arribar a les conclusions, anota què observa i quins resultats obté. L’ajudem a comparar-los amb el que pensava al principi i a explicar què ens mostren.",
-    "Quan investiga, anota i compara els resultats pel seu compte. Els contrasta amb el que esperava i explica en quines proves basa les conclusions.",
-    "Registra i interpreta els resultats pel seu compte. Quan els compara amb el que esperava, sap explicar què permeten afirmar i què encara cal comprovar.",
-  ],
-  aplico: [
-    "A l’hora de resoldre els reptes, necessita orientació amb freqüència per aplicar el que hem après i participar en la proposta, la prova o la millora d’una solució.",
-    "Amb orientació, fa servir el que hem après per proposar solucions als reptes i pensar què hi pot millorar.",
-    "Davant d’un repte, sap fer servir el que hem après per proposar una solució, comprovar si funciona i millorar-la pel seu compte a partir del que veu.",
-    "Quan hi ha diverses maneres de resoldre un repte, les compara pel seu compte i explica quina funciona millor, per què i com es podria millorar.",
-  ],
-  comunico: [
-    "Quan comparteix els descobriments, l’ajudem regularment a explicar què ha fet, què ha passat i què n’ha après.",
-    comunicacioNivell2,
-    "Quan comparteix els descobriments, explica amb ordre què ha fet, què ha passat i què n’ha après, fent servir el vocabulari científic treballat.",
-    "A l’hora d’explicar els descobriments, tria les paraules, els dibuixos o els exemples que ajuden els altres a entendre com ha treballat i què ha après.",
-  ],
-  organitzo: [
-    "Per organitzar la feina, li cal una guia continuada per consultar les consignes, seguir els passos i assumir el seu paper dins l’equip.",
-    organitzacioNivell2,
-    "Consulta les consignes i els recursos, segueix els passos de cada activitat i assumeix el seu paper dins l’equip amb autonomia.",
-    "Organitza la seva feina amb autonomia i es fixa en com avança l’equip per proposar canvis quan cal.",
-  ],
-  implico: implicacioPerNivell,
-  autoavaluacio: autoavaluacioPerNivell,
+ comprenc: [
+  "Necessita acompanyament freqüent per comprendre les idees científiques treballades i relacionar-les amb allò que observa als experiments.",
+  "Va avançant en la comprensió de les idees científiques treballades, tot i que encara necessita suport per explicar què ha passat als experiments i per què.",
+  "Relaciona els coneixements científics treballats amb les seves observacions i els utilitza per explicar què ha passat als experiments amb autonomia.",
+  "Explica amb precisió els fenòmens observats i aplica les idees científiques treballades per interpretar situacions noves."
+ ],
+ investigo: [
+  "A l’hora d’investigar, necessita que l’acompanyem amb freqüència per recollir les observacions, contrastar els resultats amb les prediccions inicials i arribar a conclusions a partir de les proves.",
+  "Recull les observacions i els resultats dels experiments. Amb orientació, els compara amb les seves idees inicials i n’extreu conclusions senzilles.",
+  "Recull i compara les observacions amb autonomia, contrasta els resultats amb les seves prediccions i justifica les conclusions a partir de les proves.",
+  "Recull i interpreta els resultats amb autonomia, els contrasta amb les prediccions i justifica les conclusions amb les proves. Sap distingir què permeten afirmar els resultats i què encara cal comprovar."
+ ],
+ aplico: [
+  "A l’hora de resoldre els reptes, necessita orientació freqüent per aplicar els aprenentatges i participar en la proposta, la prova o la millora d’una solució.",
+  "Amb orientació, aplica els aprenentatges per proposar solucions als reptes i pensar com millorar-les.",
+  "Aplica els aprenentatges amb autonomia per proposar solucions als reptes, posar-les a prova i introduir-hi millores a partir dels resultats.",
+  "Davant de diverses maneres de resoldre un repte, les compara amb autonomia, justifica quina funciona millor i explica com es podria millorar."
+ ],
+ comunico: [
+  "Quan comparteix els descobriments, encara necessita ajuda freqüent per explicar què ha fet, què ha passat i què n’ha après.",
+  "Sap transmetre les idees principals dels seus descobriments. Caldrà continuar treballant l’ordre de les explicacions, el seguiment dels passos del mètode científic i l’ús del vocabulari específic.",
+  "A l’hora de compartir els descobriments, explica amb autonomia, ordre i claredat què ha fet, què ha passat i què n’ha après, fent servir el vocabulari científic treballat.",
+  "Quan comparteix els descobriments, explica el procés i els resultats amb precisió i tria les paraules, els dibuixos o els exemples que ajuden els altres a entendre què ha après."
+ ],
+ organitzo: [
+  "Pel que fa a la manera de treballar, encara necessita un acompanyament continuat per consultar les consignes, seguir les fases de l’activitat i assumir les responsabilitats del seu rol dins l’equip.",
+  "Els recordatoris freqüents l’ajuden a orientar-se en les diferents fases de l’activitat i a mantenir la feina ordenada.",
+  "Pel que fa a la manera de treballar, sap organitzar-se amb autonomia, consultar les consignes i els recursos, seguir els passos de les activitats i assumir les responsabilitats del seu rol dins l’equip.",
+  "Organitza la feina amb autonomia, consulta les consignes i assumeix el seu rol; també es fixa en com avança l’equip i proposa ajustos quan cal."
+ ],
+ implico: [
+  "En la majoria de les activitats li ha costat implicar-se en la feina compartida i mantenir l’esforç davant les dificultats. Necessita acompanyament freqüent per participar activament, escoltar i ajudar els companys i assumir una responsabilitat fins al final de l’activitat, incloses la cura i la recollida del material.",
+  "En algunes sessions ha contribuït activament a fer avançar l’equip, mentre que en moltes altres li ha costat participar prou o mantenir l’esforç quan han sorgit dificultats. Caldrà treballar perquè aquesta implicació sigui més constant, col·labori amb els companys i assumeixi les seves responsabilitats fins que el grup hagi acabat la feina i recollit el material.",
+  "En general, s’implica amb interès en les propostes de l’equip i manté l’esforç quan apareixen dificultats. Escolta els companys i els dona un cop de mà quan ho necessiten. Manté aquesta actitud fins al final de l’activitat, té cura del material i participa amb responsabilitat en la recollida.",
+  "Valorem molt positivament la seva manera d’implicar-se en la feina compartida. Pren la iniciativa quan l’equip troba dificultats, escolta i ajuda els companys i facilita que tothom pugui participar i aportar idees. Aquesta actitud es manté fins al final de l’activitat, també en la cura i la recollida del material, i contribueix al bon funcionament del grup."
+ ],
+ autoavaluacio: [
+  "Quan reflexiona sobre el seu aprenentatge, encara necessita que l’ajudem a reconèixer què li ha sortit bé, què li ha costat i què pot millorar.",
+  "Quan valora el seu aprenentatge, es fixa sobretot en allò que li ha sortit bé. Amb orientació, va identificant també els aspectes que pot millorar.",
+  "A l’hora de reflexionar sobre el seu aprenentatge, tendeix a fixar-se més en les dificultats que en els encerts. L’acompanyem a reconèixer els seus assoliments concrets.",
+  "Un aspecte que valorem positivament és la sinceritat amb què reflexiona sobre el seu aprenentatge, reconeix les dificultats i identifica amb realisme què pot millorar."
+ ]
 };
+export const PLANETA_BLAU_FAMILY_WRITING_RULES = `
+- Escriu en català amb la veu propera, afectuosa i rigorosa del mestre que acompanya l'infant. Utilitza «idees científiques», «coneixements científics» o «conceptes treballats», mai «idees de ciències».
+- Organitza el relat sense títols interns: context i aprenentatge científic (investigació, comprensió, aplicació i comunicació), manera de treballar (organització i implicació) i reflexió sobre el propi aprenentatge, si està valorada. Acaba amb un encoratjament breu i personalitzat, adreçat directament a l'infant i coherent amb les evidències. No utilitzis la fórmula institucional «Ha estat un plaer compartir aquest espai amb tu» ni una cloenda idèntica per a tots.
+- Respecta exactament els nivells, la freqüència del suport, els matisos del docent i la manca d'evidències. No inventis assoliments, actituds, evolucions, causes ni observacions.
+- Relaciona les idees en comptes d'enumerar criteris. Si hi ha autonomia en l'organització i dificultats de participació, enllaça-les amb un contrast: «Tot i aquesta autonomia, no sempre manté el mateix grau d’implicació». Aplica la mateixa lògica a les capacitats científiques i les necessitats de suport.
+- Integra les observacions del mestre al paràgraf corresponent: si concreten una valoració, conserva'n el matís i evita repetir la frase general. Si afegeixen informació, conserva-la. No neutralitzis ni suavitzis la intensitat real de les dificultats.
+- Fes servir frases de llargada variada, connectors amb sentit i llenguatge entenedor. Mantén un registre de docent, no de rúbrica. Descriu dificultats amb accions observables i propers passos. Revisa fidelitat, coherència i repeticions.
+- Frases de referència per a cada nivell:
+${Object.entries(PLANETA_BLAU_FAMILY_PHRASES).map(([id, phrases]) => id + ': ' + phrases.map((p, i) => (i + 1) + '. ' + p).join(' | ')).join('\n')}
+`;
