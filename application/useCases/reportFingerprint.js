@@ -18,6 +18,7 @@ export function reportFingerprint(student, configUI, trimester) {
   // Generem una huella digital completa de totes les dades d'entrada rellevants
   return JSON.stringify({
     rulesVersion: REPORT_WRITING_RULES_VERSION,
+    ...((configUI?.includedSections ? configUI.includedSections.includes('ambit_planeta_blau') : (Object.keys(content.planetaBlauLevels || {}).length > 0 || Boolean(content.planetaBlau?.narrative) || /planeta|g_pb/i.test(String(student.groupId || student.info?.groupId || '') + ' ' + String(student.groupName || '')))) ? { planetaBlauWritingVersion: '2026-12-03-v2' } : {}),
     mathRegister: content.mathRegister || student.trimesters?.[trimester]?.content?.mathRegister || null,
     tags: content.tags || [],
     nuances: content.nuances || {},
