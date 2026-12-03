@@ -220,7 +220,7 @@ export const buildPlanetaBlauReport = (student) => {
   if (level('aplico') === 3 && level('comprenc') >= 3)
     application = appendObservation('També aplica aquests coneixements amb autonomia per proposar solucions als reptes, posar-les a prova i introduir-hi millores a partir dels resultats.', 'aplico');
   else if (level('aplico') === 3 && level('comprenc') >= 1 && level('comprenc') <= 2)
-    application = appendObservation('En la resolució dels reptes, en canvi, aplica els aprenentatges amb autonomia per proposar solucions, posar-les a prova i introduir-hi millores a partir dels resultats.', 'aplico');
+    application = appendObservation('A l’hora de resoldre els reptes, aplica els aprenentatges amb autonomia per proposar solucions, posar-les a prova i introduir-hi millores a partir dels resultats.', 'aplico');
   else if (level('aplico') === 1 && level('investigo') === 1)
     application = appendObservation('Aquest suport freqüent també és necessari per aplicar els aprenentatges als reptes i participar quan es proposen, es proven o es milloren solucions.', 'aplico');
   const communication = level('comunico') === 1 && level('investigo') === 1 && level('aplico') === 1
