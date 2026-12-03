@@ -391,6 +391,7 @@ Integra aquestes evidències d'evolució al llarg del redactat.
 
 ### FILOSOFIA:
 ${MAKER_SYSTEM_INSTRUCTION}
+${GENERAL_REPORT_WRITING_RULES}
 
 ### DADES TÈCNIQUES (PARÀGRAF 1):
 - Etiquetes seleccionades d'aquests IDs (Disseny, Tecnologia, Comunicació, Sostenibilitat): ${makerTechnicalTags.join(' | ')}
@@ -437,6 +438,7 @@ Integra aquestes evidències d'evolució al llarg del redactat.
 
 ### FILOSOFIA:
 ${PLANETA_BLAU_SYSTEM_INSTRUCTION}
+${GENERAL_REPORT_WRITING_RULES}
 ${PLANETA_BLAU_FAMILY_WRITING_RULES}
 
 ### DADES D'AVALUACIÓ PLANETA BLAU:
