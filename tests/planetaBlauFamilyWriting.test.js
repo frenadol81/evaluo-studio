@@ -29,5 +29,17 @@ test('preserves custom wording, explicit missing evidence and teacher observatio
 });
 test('old greeting and cached reports',()=>{
  assert.equal(normalizeReportVocabulary('Text.\n\nHa estat un plaer compartir aquest espai amb tu, Alumne. Continua!'),'Text.\n\nContinua!');
- assert.equal(JSON.parse(reportFingerprint(fixture([2,2,2,2,3,2,4]),{},1)).rulesVersion,'2026-12-03-v2');
+ assert.equal(JSON.parse(reportFingerprint(fixture([2,2,2,2,3,2,4]),{},1)).rulesVersion,'2026-12-04-v3');
+});
+
+test('warmth and syntax in mixed and strong profiles',()=>{
+ const strong=buildPlanetaBlauReport(fixture([3,3,3,3,3,4,4]));
+ assert.match(strong,/treball científic es desenvolupa amb autonomia/);
+ assert.match(strong,/els dona espai/);
+ assert.doesNotMatch(strong,/autonomia.*autonomia|observacions.*observa\b|bon funcionament de l’equip/);
+ const mixed=buildPlanetaBlauReport(fixture([2,3,3,3,3,3,4]));
+ assert.match(mixed,/encara necessita suport/);
+ assert.match(mixed,/de manera independent/);
+ assert.match(mixed,/explica sense ajuda/);
+ assert.doesNotMatch(mixed,/proposa solucions als reptes, posar-les/);
 });
