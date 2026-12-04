@@ -17,7 +17,7 @@ export const autoavaluacioPerNivell = [
 ];
 
 
-export const PLANETA_BLAU_WRITING_RULES_VERSION = '2026-12-04-v4';
+export const PLANETA_BLAU_WRITING_RULES_VERSION = '2026-12-04-v5';
 
 // Les frases de visualització de la rúbrica i les etiquetes històriques es mantenen intactes.
 export const PLANETA_BLAU_FAMILY_PHRASES = {
@@ -28,13 +28,13 @@ export const PLANETA_BLAU_FAMILY_PHRASES = {
   "Explica amb precisió els fenòmens observats i aplica les idees científiques treballades per interpretar situacions noves."
  ],
  investigo: [
-  "A l’hora d’investigar, necessita que l’acompanyem amb freqüència per recollir les observacions, contrastar els resultats amb les prediccions inicials i arribar a conclusions a partir de les proves.",
+  "A l’hora d’investigar, sovint l’hem d’acompanyar per recollir les observacions, contrastar els resultats amb les prediccions inicials i arribar a conclusions a partir de les proves.",
   "Recull les observacions i els resultats dels experiments. Amb orientació, els compara amb les seves idees inicials i n’extreu conclusions senzilles.",
   "Recull les observacions amb autonomia, contrasta els resultats amb les prediccions i justifica les conclusions a partir de les proves.",
   "Recull i interpreta els resultats amb autonomia, els contrasta amb les prediccions i justifica les conclusions amb les proves. Distingeix què permeten afirmar els resultats i què encara cal comprovar."
  ],
  aplico: [
-  "Per resoldre els reptes, necessita orientació freqüent per aplicar els aprenentatges i participar quan es proposen, es proven o es milloren solucions.",
+  "Per resoldre els reptes, sovint l’hem d’orientar perquè apliqui els aprenentatges i participi quan es proposen, es proven o es milloren solucions.",
   "Amb orientació, aplica els aprenentatges per proposar solucions als reptes i pensar com millorar-les.",
   "Aplica els aprenentatges amb autonomia per proposar solucions als reptes, posar-les a prova i introduir-hi millores a partir dels resultats.",
   "Davant de diverses maneres de resoldre un repte, les compara amb autonomia, justifica quina funciona millor i explica com es podria millorar."
@@ -46,8 +46,8 @@ export const PLANETA_BLAU_FAMILY_PHRASES = {
   "Quan comparteix els descobriments, explica el procés i els resultats amb precisió i tria les paraules, els dibuixos o els exemples que ajuden els altres a entendre què ha après."
  ],
  organitzo: [
-  "Pel que fa a la manera de treballar, encara necessita un acompanyament continuat per consultar les consignes, seguir les fases de l’activitat i assumir les responsabilitats del seu rol dins l’equip.",
-  "Els recordatoris freqüents l’ajuden a orientar-se en les diferents fases de l’activitat i a mantenir la feina ordenada.",
+  "Encara l’hem d’acompanyar de manera continuada perquè consulti les consignes, segueixi les fases de l’activitat i assumeixi les responsabilitats del seu rol dins l’equip.",
+  "A l’hora de treballar, sovint li hem de recordar quin és el pas següent i ajudar-lo a mantenir la feina ordenada.",
   "Pel que fa a la manera de treballar, s’organitza amb autonomia: consulta les consignes i els recursos, segueix els passos de les activitats i assumeix les responsabilitats del seu rol dins l’equip.",
   "Organitza la feina amb autonomia, consulta les consignes i assumeix el seu rol; també es fixa en com avança l’equip i proposa ajustos quan cal."
  ],
@@ -74,6 +74,7 @@ export const PLANETA_BLAU_FAMILY_WRITING_RULES = `
 - Prefereix verbs concrets a noms encadenats: proposar, provar i millorar. Fes servir «fent servir» o «utilitzant» en lloc de «fent ús de». Escriu «dona» sense accent. Evita repetir autonomia o pel seu compte: agrupa accions autònomes sense perdre el nivell de suport. Alterna «el següent pas és», «continuarem treballant» i «l’acompanyarem» en lloc de repetir «caldrà». Expressa valoració afectuosa vinculada a conductes acreditades (ens agrada veure com ajuda els companys), mai elogis genèrics inventats.
 - Evita repetir «sap», «és capaç de», «necessita» o els mateixos inicis de frase. Expressa les accions directament i agrupa les que comparteixen un nivell de suport, sense perdre cap matís.
 - Revisa les famílies lèxiques, el paral·lelisme verbal, la concordança, la referència dels pronoms i la puntuació. No anticipis una valoració que la conducta següent ja expressa. Equilibra la calidesa i mantén els matisos d'autonomia de cada criteri.
+- Prioritza les persones i els verbs que expressen accions en lloc de subjectes abstractes o impersonals. Escriu «sovint li hem de recordar quin pas toca» en lloc de «els recordatoris freqüents l’ajuden a», «quan l’acompanyem» en lloc de «l’acompanyament li permet», «l’hem hagut d’animar contínuament a participar» en lloc de «ha necessitat estímuls continuats» i «no sempre s’hi implica» en lloc de «la seva implicació és irregular». Conserva la freqüència i la intensitat del suport i el nivell avaluat: no confonguis sovint amb contínuament ni afegeixis intervencions que no constin. No apliquis substitucions mecàniques a les observacions originals del docent.
 - Frases de referència per a cada nivell:
 ${Object.entries(PLANETA_BLAU_FAMILY_PHRASES).map(([id, phrases]) => id + ': ' + phrases.map((p, i) => (i + 1) + '. ' + p).join(' | ')).join('\n')}
 `;
