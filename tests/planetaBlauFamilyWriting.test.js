@@ -24,17 +24,17 @@ test('preserves custom wording, explicit missing evidence and teacher observatio
  assert.match(t,/Alumne té una frase docent/);
  const note="Durant les sessions de Planeta Blau ha mantingut una actitud sovint passiva, participant de manera molt discreta i requerint estímuls continus per involucrar-se en les propostes de l'equip.";
  const notes=buildPlanetaBlauReport(fixture([1,1,1,1,2,2,4],{nuances:{implico:[note,'Nota específica.','Nota específica.']}}));
- assert.match(notes,/estímuls continuats/);
+ assert.match(notes,/animar contínuament/);
  assert.equal(notes.split('Nota específica.').length,2);
 });
 test('old greeting and cached reports',()=>{
  assert.equal(normalizeReportVocabulary('Text.\n\nHa estat un plaer compartir aquest espai amb tu, Alumne. Continua!'),'Text.\n\nContinua!');
- assert.equal(JSON.parse(reportFingerprint(fixture([2,2,2,2,3,2,4]),{},1)).rulesVersion,'2026-12-04-v3');
+ assert.equal(JSON.parse(reportFingerprint(fixture([2,2,2,2,3,2,4]),{},1)).rulesVersion,'2026-12-04-v4');
 });
 
 test('warmth and syntax in mixed and strong profiles',()=>{
  const strong=buildPlanetaBlauReport(fixture([3,3,3,3,3,4,4]));
- assert.match(strong,/treball científic es desenvolupa amb autonomia/);
+ assert.match(strong,/Treballa amb autonomia al llarg del procés científic/);
  assert.match(strong,/els dona espai/);
  assert.doesNotMatch(strong,/autonomia.*autonomia|observacions.*observa\b|bon funcionament de l’equip/);
  const mixed=buildPlanetaBlauReport(fixture([2,3,3,3,3,3,4]));
@@ -42,4 +42,12 @@ test('warmth and syntax in mixed and strong profiles',()=>{
  assert.match(mixed,/de manera independent/);
  assert.match(mixed,/explica sense ajuda/);
  assert.doesNotMatch(mixed,/proposa solucions als reptes, posar-les/);
+});
+
+test('human voice retains frequency of support without abstract phrases',()=>{
+ const frequent=buildPlanetaBlauReport(fixture([2,2,2,2,2,2,4]));
+ assert.match(frequent,/sovint li hem de recordar/);
+ assert.doesNotMatch(frequent,/Els recordatoris freqüents/);
+ const continuous=buildPlanetaBlauReport(fixture([2,2,2,2,1,2,4]));
+ assert.match(continuous,/acompanyar de manera continuada/);
 });
