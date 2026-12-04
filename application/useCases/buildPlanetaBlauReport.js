@@ -168,8 +168,8 @@ export const buildPlanetaBlauReport = (student) => {
       const hasPassive = notes.some(n => canonical(n) === passive);
       const hasEffort = notes.some(n => canonical(n) === effort);
       if (hasPassive || hasEffort) {
-        text = hasPassive ? 'Al llarg de les sessions, la seva participació ha estat sovint molt discreta i ha necessitat estímuls continuats per involucrar-se en les propostes de l’equip. Tot i que hi ha hagut moments en què s’ha esforçat i ha contribuït a la feina compartida, en moltes activitats li ha costat mantenir aquesta implicació, especialment davant les dificultats.' : 'La seva implicació ha estat força limitada i poc constant. En algunes sessions ha contribuït a fer avançar l’equip, mentre que en moltes altres li ha costat participar prou i mantenir l’esforç davant les dificultats dels experiments.';
-        if (hasPassive && hasEffort) text += ' L’esforç i la dedicació durant els experiments també han estat força limitats i poc constants.';
+        text = hasPassive ? 'Al llarg de les sessions sovint ha participat de manera molt discreta i l’hem hagut d’animar contínuament perquè s’impliqués en les propostes de l’equip. Tot i que hi ha hagut moments en què s’ha esforçat i ha contribuït a la feina compartida, en moltes activitats li ha costat mantenir aquesta implicació, especialment davant les dificultats.' : 'En algunes sessions ha contribuït a fer avançar l’equip, però en moltes altres s’hi ha implicat poc i li ha costat mantenir l’esforç quan els experiments s’han complicat.';
+        if (hasPassive && hasEffort) text += ' Durant els experiments també li ha costat dedicar-s’hi amb constància.';
         text += ' L’acompanyarem perquè pugui assumir un paper més actiu i constant, col·laborar amb els companys i mantenir les seves responsabilitats fins que el grup hagi acabat la feina i recollit el material.';
         notes = notes.filter(n => ![passive, effort].includes(canonical(n)));
       }
@@ -222,7 +222,7 @@ export const buildPlanetaBlauReport = (student) => {
   else if (level('aplico') === 3 && level('comprenc') >= 1 && level('comprenc') <= 2)
     application = appendObservation('A l’hora de resoldre els reptes, aplica els aprenentatges amb autonomia per proposar solucions, posar-les a prova i introduir-hi millores a partir dels resultats.', 'aplico');
   else if (level('aplico') === 1 && level('investigo') === 1)
-    application = appendObservation('Aquest suport freqüent també és necessari per aplicar els aprenentatges als reptes i participar quan es proposen, es proven o es milloren solucions.', 'aplico');
+    application = appendObservation('Sovint també l’hem d’orientar perquè apliqui el que ha après i participi quan es proposen, es proven o es milloren solucions.', 'aplico');
   const communication = level('comunico') === 1 && level('investigo') === 1 && level('aplico') === 1
     ? appendObservation('Acompanyem igualment aquest procés de manera freqüent quan ha d’explicar què ha fet, què ha passat i què n’ha après.', 'comunico')
     : comunicoText;
@@ -232,7 +232,7 @@ export const buildPlanetaBlauReport = (student) => {
   let communicationText = level('investigo') >= 3 && level('comunico') === 3 && !nuances.comunico ? communication.replace('explica amb autonomia, ordre i claredat', 'explica sense ajuda, amb ordre i claredat,') : communication;
   // Clarify the scope of independence for all explicitly independent scientific actions.
   const independent = ['investigo','comprenc','aplico','comunico'].filter(id => level(id) >= 3);
-  const scope = independent.length === 4 && !['investigo','comprenc','aplico','comunico'].some(id => nuances[id]) ? 'En el treball científic es desenvolupa amb autonomia.' : '';
+  const scope = independent.length === 4 && !['investigo','comprenc','aplico','comunico'].some(id => nuances[id]) ? 'Treballa amb autonomia al llarg del procés científic.' : '';
   if (scope) {
     investigation = investigation.replace(', de manera autònoma', '').replace(' de manera autònoma', '').replace(' amb autonomia', '');
     understanding = understanding.replace(' sense necessitat de suport', '');
