@@ -202,7 +202,7 @@ export const buildPlanetaBlauReport = (student) => {
   if (level('investigo') >= 2 && firstName !== "l'alumne/a") {
     const followUp = {
       2: 'Amb orientació, els compara amb les seves idees inicials i n’extreu conclusions senzilles.',
-      3: 'Els contrasta amb les seves prediccions de manera autònoma i justifica les conclusions a partir de les proves.',
+      3: 'Els contrasta amb les seves prediccions i justifica les conclusions a partir de les proves, de manera autònoma.',
       4: 'Els interpreta amb autonomia, els contrasta amb les prediccions i justifica les conclusions amb les proves. Distingeix què permeten afirmar els resultats i què encara cal comprovar.'
     };
     investigation = appendObservation(firstName + ' ha recollit les observacions i els resultats dels experiments. ' + followUp[level('investigo')], 'investigo');
@@ -227,15 +227,15 @@ export const buildPlanetaBlauReport = (student) => {
     ? appendObservation('Acompanyem igualment aquest procés de manera freqüent quan ha d’explicar què ha fet, què ha passat i què n’ha après.', 'comunico')
     : comunicoText;
   // Group adjacent independent actions without repeating the same marker.
-  if (level('investigo') >= 3 && level('comprenc') >= 3 && !nuances.comprenc) understanding = understanding.replace(' amb autonomia.', ' sense necessitat de suport.');
+  if (level('investigo') >= 3 && level('comprenc') >= 3 && !nuances.comprenc) understanding = understanding.replace('amb autonomia els fenòmens', 'els fenòmens sense necessitat de suport');
   if (level('investigo') >= 3 && level('aplico') >= 3 && !nuances.aplico) application = application.replace(' amb autonomia', ' de manera independent');
   let communicationText = level('investigo') >= 3 && level('comunico') === 3 && !nuances.comunico ? communication.replace('explica amb autonomia, ordre i claredat', 'explica sense ajuda, amb ordre i claredat,') : communication;
   // Clarify the scope of independence for all explicitly independent scientific actions.
   const independent = ['investigo','comprenc','aplico','comunico'].filter(id => level(id) >= 3);
   const scope = independent.length === 4 && !['investigo','comprenc','aplico','comunico'].some(id => nuances[id]) ? 'En el treball científic es desenvolupa amb autonomia.' : '';
   if (scope) {
-    investigation = investigation.replace(' de manera autònoma', '').replace(' amb autonomia', '');
-    understanding = understanding.replace(' sense necessitat de suport.', '.');
+    investigation = investigation.replace(', de manera autònoma', '').replace(' de manera autònoma', '').replace(' amb autonomia', '');
+    understanding = understanding.replace(' sense necessitat de suport', '');
     application = application.replace(' de manera independent', '');
     communicationText = communicationText.replace('sense ajuda, amb ordre i claredat,', 'amb ordre i claredat');
   }
@@ -244,7 +244,7 @@ export const buildPlanetaBlauReport = (student) => {
     application = application.replace(/^Amb orientació, aplica/, 'També l’acompanyem a aplicar').replace('i pensar com millorar-les', 'i a pensar com millorar-les');
   let science = [scope, investigation, understanding, application, communicationText].filter(Boolean).join(' ');
   if (['investigo','comprenc','aplico','comunico'].every(id => level(id) === 1 && !nuances[id])) {
-    science = 'En aquest procés, necessita que l’acompanyem amb freqüència per recollir les observacions, contrastar els resultats amb les prediccions i arribar a conclusions a partir de les proves. Amb aquest suport, treballa la comprensió de les idees científiques, la relació amb els fenòmens observats i l’aplicació dels aprenentatges quan participa a l’hora de proposar, provar o millorar solucions. L’ajuda continua sent necessària quan ha d’explicar què ha fet, què ha passat i què n’ha après.';
+    science = 'En aquest procés, necessita que l’acompanyem amb freqüència per recollir les observacions, contrastar els resultats amb les prediccions i arribar a conclusions a partir de les proves. Amb la mateixa orientació, treballa per comprendre les idees científiques, relacionar-les amb els fenòmens observats i aplicar el que aprèn quan participa en la resolució dels reptes, proposant, provant o millorant solucions. També necessita ajuda freqüent per explicar què ha fet, què ha passat i què n’ha après.';
   }
   let involvement = implicoText;
   if (level('organitzo') >= 3 && level('implico') >= 1 && level('implico') <= 2)
@@ -253,13 +253,13 @@ export const buildPlanetaBlauReport = (student) => {
     involvement = involvement.replace(/^En general, /, 'En el treball compartit, ');
   else if (level('organitzo') >= 1 && level('organitzo') <= 2 && level('implico') >= 3) {
     if (level('implico') === 3) involvement = involvement.replace(/^En general, /, 'Malgrat que encara necessita suport per organitzar-se, ');
-    else involvement = 'Això no impedeix que tingui un paper molt positiu en la feina compartida. ' + involvement.replace(/^Ens agrada veure com contribueix al bon funcionament de l’equip\. /, '');
+    else involvement = 'Malgrat aquest suport en l’organització, ' + involvement.charAt(0).toLowerCase() + involvement.slice(1);
   }
   let organisation = organitzoText;
   if (level('organitzo') === 3 && level('investigo') >= 3 && !nuances.organitzo)
     organisation = organisation.replace('s’organitza amb autonomia:', 's’organitza sense necessitat d’ajuda:');
   if (level('organitzo') >= 3 && level('implico') >= 1 && level('implico') <= 2)
-    involvement = involvement.replace(/^Tot i aquesta autonomia, /, 'Tot i aquesta capacitat d’organització, ');
+    involvement = involvement.replace(/^Tot i aquesta autonomia, /, 'Tot i això, ');
   const teamwork = [organisation, involvement].filter(Boolean).join(' ');
   let endings;
   if (level('implico') === 1 || level('implico') === 2) endings = [
