@@ -17,24 +17,24 @@ export const autoavaluacioPerNivell = [
 ];
 
 
-export const PLANETA_BLAU_WRITING_RULES_VERSION = '2026-12-03-v3';
+export const PLANETA_BLAU_WRITING_RULES_VERSION = '2026-12-04-v4';
 
 // Les frases de visualització de la rúbrica i les etiquetes històriques es mantenen intactes.
 export const PLANETA_BLAU_FAMILY_PHRASES = {
  comprenc: [
   "Necessita acompanyament freqüent per comprendre les idees científiques treballades i relacionar-les amb allò que observa als experiments.",
   "Va avançant en la comprensió de les idees científiques treballades, tot i que encara necessita suport per explicar què ha passat als experiments i per què.",
-  "Relaciona els coneixements científics treballats amb les seves observacions i els utilitza per explicar què ha passat als experiments amb autonomia.",
+  "Interpreta amb autonomia els fenòmens dels experiments a partir dels coneixements científics treballats.",
   "Explica amb precisió els fenòmens observats i aplica les idees científiques treballades per interpretar situacions noves."
  ],
  investigo: [
   "A l’hora d’investigar, necessita que l’acompanyem amb freqüència per recollir les observacions, contrastar els resultats amb les prediccions inicials i arribar a conclusions a partir de les proves.",
   "Recull les observacions i els resultats dels experiments. Amb orientació, els compara amb les seves idees inicials i n’extreu conclusions senzilles.",
-  "Recull i compara les observacions amb autonomia, contrasta els resultats amb les seves prediccions i justifica les conclusions a partir de les proves.",
+  "Recull les observacions amb autonomia, contrasta els resultats amb les prediccions i justifica les conclusions a partir de les proves.",
   "Recull i interpreta els resultats amb autonomia, els contrasta amb les prediccions i justifica les conclusions amb les proves. Distingeix què permeten afirmar els resultats i què encara cal comprovar."
  ],
  aplico: [
-  "A l’hora de resoldre els reptes, necessita orientació freqüent per aplicar els aprenentatges i participar a l’hora de proposar, provar o millorar una solució.",
+  "Per resoldre els reptes, necessita orientació freqüent per aplicar els aprenentatges i participar quan es proposen, es proven o es milloren solucions.",
   "Amb orientació, aplica els aprenentatges per proposar solucions als reptes i pensar com millorar-les.",
   "Aplica els aprenentatges amb autonomia per proposar solucions als reptes, posar-les a prova i introduir-hi millores a partir dels resultats.",
   "Davant de diverses maneres de resoldre un repte, les compara amb autonomia, justifica quina funciona millor i explica com es podria millorar."
@@ -54,14 +54,14 @@ export const PLANETA_BLAU_FAMILY_PHRASES = {
  implico: [
   "En la majoria de les activitats li ha costat implicar-se en la feina compartida i mantenir l’esforç davant les dificultats. Necessita acompanyament freqüent per participar activament, escoltar i ajudar els companys i assumir una responsabilitat fins al final de l’activitat, incloses la cura i la recollida del material.",
   "En algunes sessions ha contribuït activament a fer avançar l’equip, mentre que en moltes altres li ha costat participar prou o mantenir l’esforç quan han sorgit dificultats. Continuarem treballant perquè aquesta implicació sigui més constant, col·labori amb els companys i assumeixi les seves responsabilitats fins que el grup hagi acabat la feina i recollit el material.",
-  "En general, s’interessa per les propostes de l’equip i persevera quan apareixen dificultats. Escolta els companys i els dona un cop de mà quan ho necessiten. Aquesta bona disposició es manté fins al final de l’activitat, té cura del material i participa amb responsabilitat en la recollida.",
-  "Ens agrada veure com contribueix al bon funcionament de l’equip. Pren la iniciativa quan l’equip troba dificultats, escolta i ajuda els companys i facilita que tothom pugui participar i aportar idees. Aquesta actitud es manté fins al final de l’activitat, també en la cura i la recollida del material."
+  "En general, s’interessa per les propostes de l’equip i persevera quan apareixen dificultats. Escolta els companys i els dona un cop de mà quan ho necessiten. Manté aquesta bona disposició fins al final de l’activitat, té cura del material i participa amb responsabilitat en la recollida.",
+  "Ens agrada veure com pren la iniciativa quan el grup troba dificultats, escolta i ajuda els companys i els dona espai perquè tothom pugui aportar idees. Aquesta actitud es manté fins al final de l’activitat, també en la cura i la recollida del material."
  ],
  autoavaluacio: [
   "Quan reflexiona sobre el seu aprenentatge, encara necessita que l’ajudem a reconèixer què li ha sortit bé, què li ha costat i què pot millorar.",
   "Quan valora el seu aprenentatge, es fixa sobretot en allò que li ha sortit bé. Amb orientació, va identificant també els aspectes que pot millorar.",
   "A l’hora de reflexionar sobre el seu aprenentatge, tendeix a fixar-se més en les dificultats que en els encerts. L’acompanyem a reconèixer els seus assoliments concrets.",
-  "Un aspecte que valorem positivament és la sinceritat amb què reflexiona sobre el seu aprenentatge, reconeix les dificultats i identifica amb realisme què pot millorar."
+  "Quan fa balanç del seu aprenentatge, reconeix amb sinceritat les dificultats i identifica amb realisme què pot millorar."
  ]
 };
 export const PLANETA_BLAU_FAMILY_WRITING_RULES = `
@@ -73,6 +73,7 @@ export const PLANETA_BLAU_FAMILY_WRITING_RULES = `
 - Fes servir frases de llargada variada, connectors amb sentit i llenguatge entenedor. Mantén un registre de docent, no de rúbrica. Descriu dificultats amb accions observables i propers passos. Revisa fidelitat, coherència i repeticions.
 - Prefereix verbs concrets a noms encadenats: proposar, provar i millorar. Fes servir «fent servir» o «utilitzant» en lloc de «fent ús de». Escriu «dona» sense accent. Evita repetir autonomia o pel seu compte: agrupa accions autònomes sense perdre el nivell de suport. Alterna «el següent pas és», «continuarem treballant» i «l’acompanyarem» en lloc de repetir «caldrà». Expressa valoració afectuosa vinculada a conductes acreditades (ens agrada veure com ajuda els companys), mai elogis genèrics inventats.
 - Evita repetir «sap», «és capaç de», «necessita» o els mateixos inicis de frase. Expressa les accions directament i agrupa les que comparteixen un nivell de suport, sense perdre cap matís.
+- Revisa les famílies lèxiques, el paral·lelisme verbal, la concordança, la referència dels pronoms i la puntuació. No anticipis una valoració que la conducta següent ja expressa. Equilibra la calidesa i mantén els matisos d'autonomia de cada criteri.
 - Frases de referència per a cada nivell:
 ${Object.entries(PLANETA_BLAU_FAMILY_PHRASES).map(([id, phrases]) => id + ': ' + phrases.map((p, i) => (i + 1) + '. ' + p).join(' | ')).join('\n')}
 `;
