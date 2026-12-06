@@ -1,4 +1,4 @@
-import { MATH_REPORT_WRITING_RULES } from '../../reportWritingRules.js';
+import { MATH_ATTAINMENT_OPTIONS, MATH_PRACTICE_OPTIONS, MATH_REPORT_WRITING_RULES } from '../../reportWritingRules.js';
 
 export const RUBRIC_MATEMATIC_T1 = {
   id: 'ambit_matematic',
@@ -7,6 +7,13 @@ export const RUBRIC_MATEMATIC_T1 = {
   writingRules: MATH_REPORT_WRITING_RULES,
   levels: ['Inici', 'En progrés', 'Assolit', 'Avançat'],
   data: [
+    {
+      id: 'm_assoliment_t1',
+      label: 'Assoliment global del trimestre',
+      options: [...MATH_ATTAINMENT_OPTIONS].reverse(),
+      optionLabels: ['Pendent', 'Ajustat', 'Notable', 'Alt'],
+      skipBulkAssignment: true
+    },
     {
       id: 'm_numeracio_t1',
       label: 'Numeració i valor posicional',
@@ -46,6 +53,13 @@ export const RUBRIC_MATEMATIC_T1 = {
         "Descriu i classifica figures geomètriques i triangles a partir de les seves característiques (costats i angles), aplicant el vocabulari geomètric amb correcció i coherència.",
         "Analitza amb precisió propietats geomètriques en figures complexes i triangles, utilitza un vocabulari geomètric ric i precís, i demostra una notable visió espacial en activitats pràctiques."
       ]
+    },
+    {
+      id: 'm_recomanacio_t1',
+      label: 'Recomanació de repàs',
+      options: MATH_PRACTICE_OPTIONS,
+      optionLabels: ['Auto', 'Sí', 'No'],
+      skipBulkAssignment: true
     }
   ]
 };

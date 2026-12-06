@@ -1,11 +1,13 @@
 import React, { useState, useRef } from 'react';
 import { Mic, MicOff, X, Save, Loader2 } from 'lucide-react';
 import { transcribeAudio } from '../services/geminiService';
+import { CATALAN_ORAL_EXPRESSION_NUANCE } from '../core/config/nuanceSuggestions';
 
 interface NuanceEditorProps {
   studentName: string;
   rubricLabel: string;
-  initialValue: string[];
+  initialValue: string[] | string;
+  rubricId: string;
   onSave: (nuances: string[]) => void;
   onClose: () => void;
 }
@@ -13,11 +15,12 @@ interface NuanceEditorProps {
 export const NuanceEditor: React.FC<NuanceEditorProps> = ({ 
   studentName, 
   rubricLabel, 
+  rubricId,
   initialValue, 
   onSave, 
   onClose 
 }) => {
-  const [nuances, setNuances] = useState<string[]>(Array.isArray(initialValue) ? initialValue : []);
+  const [nuances, setNuances] = useState<string[]>(Array.isArray(initialValue) ? initialValue : initialValue.trim() ? [initialValue] : []);
   const [inputText, setInputText] = useState("");
   const [isRecording, setIsRecording] = useState(false);
   const [isTranscribing, setIsTranscribing] = useState(false);
@@ -144,7 +147,17 @@ export const NuanceEditor: React.FC<NuanceEditorProps> = ({
 
             {rubricLabel === 'Expressió Oral' && (
               <div className="space-y-2">
-                <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Suggeriment ràpid</p>
+                <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Suggeriments ràpids</p>
+                {rubricId === 'l_expr_oral' && (
+                  <button
+                    type="button"
+                    onClick={() => addNuance(CATALAN_ORAL_EXPRESSION_NUANCE)}
+                    disabled={nuances.includes(CATALAN_ORAL_EXPRESSION_NUANCE)}
+                    className="w-full text-left p-3 bg-primary-50 border border-primary-100 rounded-2xl text-[10px] text-primary-900 font-medium hover:bg-primary-100 leading-relaxed disabled:opacity-50"
+                  >
+                    {CATALAN_ORAL_EXPRESSION_NUANCE}
+                  </button>
+                )}
                 <button
                   onClick={() => addNuance("Es detecten certes interferències lingüístiques que sovint es traslladen de l'oralitat a la producció escrita. Aquesta influència del castellà es manifesta especialment en l'ús de lèxic no normatiu, aspecte que anirà millorant a mesura que puguem enriquir el seu vocabulari en llengua catalana.")}
                   className="w-full text-left p-3 bg-primary-50 border border-primary-100 rounded-2xl text-[10px] text-primary-900 font-medium hover:bg-primary-100 transition-colors leading-relaxed"

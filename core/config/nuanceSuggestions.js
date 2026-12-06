@@ -1,0 +1,1 @@
+export const CATALAN_ORAL_EXPRESSION_NUANCE = "Li costa comunicar-se en català amb espontaneïtat i tendeix a refugiar-se en el castellà fins i tot en situacions que conviden a fer-lo servir, sense mostrar gaire determinació per superar aquesta inèrcia.";

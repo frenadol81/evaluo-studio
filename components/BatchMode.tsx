@@ -401,7 +401,7 @@ export const BatchMode = ({
   const [isStopping, setIsStopping] = useState(false);
   const [activeNuance, setActiveNuance] = useState<{ studentId: string, rubricId: string, rubricLabel: string, studentName: string } | null>(null);
   const [activePhotoModalStudent, setActivePhotoModalStudent] = useState<any | null>(null);
-  const [showPartialExportModal, setShowPartialExportModal] = useState(false);
+  const [partialExportMode, setPartialExportMode] = useState<'blocks' | 'math' | null>(null);
   
   // Si el grup actiu és d'Espai Planeta Blau, seleccionem per defecte la seva rúbrica
   useEffect(() => {
@@ -606,7 +606,7 @@ export const BatchMode = ({
          <div className="flex items-center gap-3 flex-wrap justify-end">
              <button
                 type="button"
-                onClick={() => setShowPartialExportModal(true)}
+                onClick={() => setPartialExportMode('blocks')}
                 disabled={groupStudents.length === 0}
                 className="flex items-center gap-2 px-5 py-2.5 bg-amber-50 text-primary-900 border border-amber-200 rounded-2xl text-[10px] font-black uppercase tracking-widest hover:bg-amber-100 hover:border-amber-300 transition-all shadow-sm disabled:opacity-30 disabled:pointer-events-none active:scale-95"
                 title="Analitza, edita i exporta només els blocs o àmbits que triïs (o tots menys els pendents)"
@@ -614,6 +614,13 @@ export const BatchMode = ({
                 <Layers className="w-4 h-4 text-amber-600" />
                 Exportar per blocs
             </button>
+            {trimester === 1 && groupStudents.some(s => s.content?.mathRegister?.evidence?.trim()) && (
+              <button type="button" onClick={() => setPartialExportMode('math')}
+                className="flex items-center gap-2 rounded-2xl border border-warm-200 bg-warm-50 px-5 py-2.5 text-[10px] font-black uppercase tracking-widest text-primary-900 hover:bg-warm-100">
+                <Sparkles className="h-4 w-4" />
+                Redactar Mates
+              </button>
+            )}
              <button 
                  onClick={() => handleExportToWord()}
                 disabled={!groupStudents.some(s => s.state?.generatedReport)}
@@ -846,7 +853,7 @@ export const BatchMode = ({
                                           return (
                                             <div key={lvlObj.label} className="relative group/cell">
                                                 <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-56 p-4 bg-slate-900 text-white text-[10px] rounded-2xl z-50 shadow-2xl opacity-0 group-hover/cell:opacity-100 transition-all duration-300 delay-[1300ms] pointer-events-none text-center border border-white/10 leading-relaxed font-medium">
-                                                    <p className="font-black mb-1 uppercase tracking-widest text-[8px] text-primary-300">{lvlObj.label} ({lvlObj.full}):</p>
+                                                    <p className="font-black mb-1 uppercase tracking-widest text-[8px] text-primary-300">{row.optionLabels?.[levelIdx] || lvlObj.full}</p>
                                                     {opt.replace(/\{nom\}/g, s.info?.name || "l'alumne/a")}
                                                     <div className="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-slate-900"></div>
                                                 </div>
@@ -856,7 +863,7 @@ export const BatchMode = ({
                                                           content: { tags: updateRowSelectionSafely(current.content?.tags, row, opt, current.info?.name) },
                                                         }));
                                                     }}
-                                                    title={`${lvlObj.label} - ${lvlObj.full}`}
+                                                    title={row.optionLabels?.[levelIdx] || lvlObj.full}
                                                     className={`border transition-all active:scale-90 shadow-sm ${dc.btn} ${active ? `${lvlObj.color} border-black/10 scale-125 shadow-md` : 'bg-warm-100/60 border-warm-200 hover:border-warm-300 hover:bg-white'}`} 
                                                 />
                                             </div>
@@ -1124,6 +1131,7 @@ export const BatchMode = ({
         <NuanceEditor 
           studentName={activeNuance.studentName}
           rubricLabel={activeNuance.rubricLabel}
+          rubricId={activeNuance.rubricId}
           initialValue={students.find(s => String(s.id) === String(activeNuance.studentId))?.content.nuances?.[activeNuance.rubricId] || []}
           onClose={() => setActiveNuance(null)}
           onSave={(nuances) => {
@@ -1210,14 +1218,14 @@ export const BatchMode = ({
           </div>
         </div>
       )}
-      {showPartialExportModal && (
+      {partialExportMode && (
         <PartialExportModal
           students={groupStudents}
           className={activeGroupId === 'ALL' ? 'Tots els Alumnes' : (groups.find((g: any) => g.id === activeGroupId)?.name || 'Classe')}
           trimester={trimester}
-          initialActiveTabId={viewMode === 'traits' ? 'personality_block' : activeTabId}
+          initialActiveTabId={partialExportMode === 'math' ? 'ambit_matematic' : viewMode === 'traits' ? 'personality_block' : activeTabId}
           onUpdateStudentField={onUpdateStudentField}
-          onClose={() => setShowPartialExportModal(false)}
+          onClose={() => setPartialExportMode(null)}
         />
       )}
     </div>

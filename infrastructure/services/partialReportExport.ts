@@ -547,7 +547,7 @@ export function exportBlocksToWord({
         .student-block { margin-bottom: 22px; padding-bottom: 14px; border-bottom: 1px solid #e2e8f0; }
         .student-block.paged { page-break-after: always; break-after: page; border-bottom: none; }
         .student-name { font-size: 13pt; font-weight: bold; color: #0f172a; text-transform: uppercase; margin: 0 0 6px 0; }
-        .student-content { font-size: 11pt; white-space: pre-wrap; text-align: justify; color: #1e293b; margin: 0; }
+        .student-content { font-size: 11pt; text-align: justify; color: #1e293b; margin: 0 0 7pt; }
         .footer { font-size: 8.5pt; color: #94a3b8; margin-top: 28px; text-align: center; }
       </style>
     </head>
@@ -559,12 +559,17 @@ export function exportBlocksToWord({
   `;
 
   rows.forEach((row, idx) => {
-    const cleanText = escapeHtml(row.text.replace(/\[(.*?)\]\(evolution-highlight\)/g, '$1'));
+    const paragraphs = row.text.replace(/\[(.*?)\]\(evolution-highlight\)/g, '$1')
+      .split(/\r?\n/)
+      .map(line => line.trim())
+      .filter(Boolean)
+      .map(line => `<p class="student-content">${escapeHtml(line)}</p>`)
+      .join('');
     htmlContent += `
       ${pageBreakPerStudent && idx > 0 ? `<br clear="all" style="page-break-before:always; mso-break-type:section-break;" />` : ''}
       <div class="student-block ${pageBreakPerStudent ? 'paged' : ''}">
         <h2 class="student-name">${idx + 1}. ${escapeHtml(row.studentName)}${row.course ? ` (${escapeHtml(row.course)})` : ''}</h2>
-        <div class="student-content">${cleanText}</div>
+        ${paragraphs}
       </div>
     `;
   });

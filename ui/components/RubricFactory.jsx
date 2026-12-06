@@ -3,6 +3,7 @@ import React from 'react';
 import { PersonalitySelector } from '../modules/ReportGenerator/PersonalitySelector.jsx';
 import { PERSONALITY_BLOCK } from '../../core/config/personalityRubric.js';
 import { getRubricLevels } from '../../core/config/rubricLevels.js';
+import { CATALAN_ORAL_EXPRESSION_NUANCE } from '../../core/config/nuanceSuggestions.js';
 import { isOptionSelected, updateRowSelectionSafely } from '../../core/utils/rubricMatcher.js';
 import { Check, PenTool } from 'lucide-react';
 
@@ -54,6 +55,7 @@ export const RubricFactory = ({ section, studentData, onUpdate, density = 'balan
     if (!section.data) return;
     onUpdate('content', content => ({
       tags: section.data.reduce((tags, row) => {
+        if (row.skipBulkAssignment) return tags;
         const option = row.options?.[levelIndex];
         return option && !isOptionSelected(tags, option, displayName)
           ? updateRowSelectionSafely(tags, row, option, displayName) : tags;
@@ -149,7 +151,7 @@ export const RubricFactory = ({ section, studentData, onUpdate, density = 'balan
                           return (
                             <div key={idx} className="relative group/btn">
                               <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-3 w-64 p-5 bg-slate-900 text-white text-[11px] rounded-2xl z-50 shadow-2xl opacity-0 group-hover/btn:opacity-100 transition-all duration-300 delay-[1300ms] pointer-events-none text-center border border-white/10 leading-relaxed font-medium">
-                                  <p className={`font-black mb-1.5 uppercase tracking-widest text-[9px] ${isSelected ? 'text-white' : 'text-slate-400'}`}>{lvl.full}</p>
+                                  <p className={`font-black mb-1.5 uppercase tracking-widest text-[9px] ${isSelected ? 'text-white' : 'text-slate-400'}`}>{row.optionLabels?.[idx] || lvl.full}</p>
                                   {renderedOption}
                                   <div className="absolute top-full left-1/2 -translate-x-1/2 border-8 border-transparent border-t-slate-900"></div>
                               </div>
@@ -163,7 +165,7 @@ export const RubricFactory = ({ section, studentData, onUpdate, density = 'balan
                                   : 'bg-white text-slate-300 border-transparent hover:text-slate-500 hover:border-warm-200'
                                 }`}
                               >
-                                {lvl.label}
+                                {row.optionLabels?.[idx] || lvl.label}
                               </button>
                             </div>
                           );
@@ -195,6 +197,21 @@ export const RubricFactory = ({ section, studentData, onUpdate, density = 'balan
                 </div>
 
                 {/* Input de Matís */}
+                {row.id === 'l_expr_oral' && (
+                  <button
+                    type="button"
+                    disabled={currentNuance.includes(CATALAN_ORAL_EXPRESSION_NUANCE)}
+                    title={CATALAN_ORAL_EXPRESSION_NUANCE}
+                    onClick={() => onUpdate('content', content => {
+                      const saved = content.nuances?.[row.id];
+                      const notes = Array.isArray(saved) ? saved : saved ? [saved] : [];
+                      return { nuances: { ...content.nuances, [row.id]: notes.includes(CATALAN_ORAL_EXPRESSION_NUANCE) ? notes : [...notes, CATALAN_ORAL_EXPRESSION_NUANCE] } };
+                    })}
+                    className="self-start rounded-xl border border-primary-100 bg-primary-50 px-3 py-2 text-xs font-medium text-primary-900 disabled:opacity-50"
+                  >
+                    Afegir matís d’ús espontani del català
+                  </button>
+                )}
                 <div className="mt-2 pt-3 border-t border-warm-100/50 flex items-center gap-3">
                   <div className="bg-warm-100 p-1.5 rounded-lg">
                     <PenTool className="w-3 h-3 text-warm-400" />

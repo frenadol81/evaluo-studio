@@ -4,6 +4,7 @@ import { buildPlanetaBlauReport } from '../application/useCases/buildPlanetaBlau
 import { normalizeReportVocabulary } from '../core/utils/reportVocabulary.js';
 import { RUBRIC_PLANETA_BLAU } from '../core/config/rubrics/08_planeta_blau.js';
 import { reportFingerprint } from '../application/useCases/reportFingerprint.js';
+import { REPORT_WRITING_RULES_VERSION } from '../core/config/reportWritingRules.js';
 const ids=['comprenc','investigo','aplico','comunico','organitzo','implico','autoavaluacio'];
 const fixture=(levels,extra={})=>({info:{name:'Alumne Prova 4º A'},content:{planetaBlauLevels:Object.fromEntries(ids.map((id,i)=>[id,String(levels[i])])),...extra}});
 test('automatic reports: all 16,384 single-level profiles',()=>{
@@ -29,7 +30,7 @@ test('preserves custom wording, explicit missing evidence and teacher observatio
 });
 test('old greeting and cached reports',()=>{
  assert.equal(normalizeReportVocabulary('Text.\n\nHa estat un plaer compartir aquest espai amb tu, Alumne. Continua!'),'Text.\n\nContinua!');
- assert.equal(JSON.parse(reportFingerprint(fixture([2,2,2,2,3,2,4]),{},1)).rulesVersion,'2026-12-04-v4');
+ assert.equal(JSON.parse(reportFingerprint(fixture([2,2,2,2,3,2,4]),{},1)).rulesVersion, REPORT_WRITING_RULES_VERSION);
 });
 
 test('warmth and syntax in mixed and strong profiles',()=>{
